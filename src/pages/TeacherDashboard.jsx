@@ -5,6 +5,12 @@ import TeacherCoursePreview from '../components/TeacherCoursePreview.jsx';
 import customNames from '../config/mapping.json';
 import MessagingPage from '../features/messaging/pages/MessagingPage.jsx';
 import { isMessagingAllowedForUser } from '../features/messaging/utils/messagingAuth.js';
+import {
+  buildPostgrestInList,
+  buildTeacherEmailFilter,
+  filterDirectoryStudents,
+  resolveDirectoryCourses,
+} from '../lib/teacherStudentsDirectory.js';
 
 const CATALOG_URL = '/courses/index.json';
 
@@ -46,8 +52,16 @@ export default function TeacherDashboard({
   initialActiveTab = 'classes',
   onOpenPage,
 }) {
-  const supabaseUrl = localStorage.getItem('lms_supabase_url');
-  const supabaseKey = localStorage.getItem('lms_supabase_key');
+  const supabaseUrl =
+    localStorage.getItem('lms_supabase_url') ||
+    sessionStorage.getItem('lms_supabase_url') ||
+    import.meta.env?.VITE_SUPABASE_URL ||
+    '';
+  const supabaseKey =
+    localStorage.getItem('lms_supabase_key') ||
+    sessionStorage.getItem('lms_supabase_key') ||
+    import.meta.env?.VITE_SUPABASE_ANON_KEY ||
+    '';
   const currentTeacherEmail =
     localStorage.getItem('lms_user_email') ||
     localStorage.getItem('lms_student_email') ||
@@ -347,7 +361,7 @@ export default function TeacherDashboard({
       console.log('TeacherDashboard: fetching details for realCourseId:', realCourseId);
       setResolvedCourseId(realCourseId);
       // 2. Fetch course members (students) using the resolved realCourseId
-      const membersUrl = `${supabaseUrl}/rest/v1/classroom_course_members?course_id=eq.${realCourseId}&role=eq.student&select=google_user_id,name,email`;
+      const membersUrl = `${supabaseUrl}/rest/v1/classroom_course_members?course_id=eq.${encodeURIComponent(realCourseId)}&role=eq.student&select=*`;
       console.log('TeacherDashboard: fetching members from:', membersUrl);
       fetchWithTimeoutAndRetry(membersUrl, {
         headers: {
@@ -442,9 +456,10 @@ export default function TeacherDashboard({
 
     const resolveTeacherCourseId = async () => {
       const teacherEmail = currentTeacherEmail;
-      if (!teacherEmail) return null;
+      const emailFilter = buildTeacherEmailFilter(teacherEmail);
+      if (!emailFilter) return null;
       try {
-        const teacherClassUrl = `${supabaseUrl}/rest/v1/classroom_course_members?email=eq.${teacherEmail}&role=eq.teacher&select=course_id,course_code,name`;
+        const teacherClassUrl = `${supabaseUrl}/rest/v1/classroom_course_members?${emailFilter}&role=eq.teacher&select=*`;
         const res = await fetchWithTimeoutAndRetry(teacherClassUrl, {
           headers: {
             'apikey': supabaseKey,
@@ -471,11 +486,14 @@ export default function TeacherDashboard({
           }
         }
 
-        // 2. Try to find membership with matching or containing course_code
-        const matchByCode = memberships.find(m => 
-          m.course_code === selectedCourseId || 
-          (m.course_code && selectedCourseId && m.course_code.toUpperCase().includes(selectedCourseId.toUpperCase()))
-        );
+        // 2. Try to find membership with matching or containing course_code / course_display_name
+        const matchByCode = memberships.find(m => {
+          const label = m.course_code || m.course_display_name || '';
+          return (
+            label === selectedCourseId ||
+            (label && selectedCourseId && label.toUpperCase().includes(selectedCourseId.toUpperCase()))
+          );
+        });
         if (matchByCode && matchByCode.course_id) {
           console.log('TeacherDashboard: matched class ID by course_code:', matchByCode.course_id);
           return matchByCode.course_id;
@@ -483,8 +501,9 @@ export default function TeacherDashboard({
 
         // 2. If not matched, query classroom_courses to resolve by code/id
         const teacherCourseIds = memberships.map(m => m.course_id).filter(Boolean);
-        if (teacherCourseIds.length > 0) {
-          const coursesUrl = `${supabaseUrl}/rest/v1/classroom_courses?id=in.(${teacherCourseIds.join(',')})&select=id,code`;
+        const courseIdInList = buildPostgrestInList(teacherCourseIds);
+        if (courseIdInList) {
+          const coursesUrl = `${supabaseUrl}/rest/v1/classroom_courses?id=in.(${courseIdInList})&select=*`;
           const coursesRes = await fetchWithTimeoutAndRetry(coursesUrl, {
             headers: {
               'apikey': supabaseKey,
@@ -493,7 +512,16 @@ export default function TeacherDashboard({
           });
           if (coursesRes.ok) {
             const coursesList = await coursesRes.json();
-            const matchedCourse = coursesList.find(c => c.code === selectedCourseId || c.id === dbCourseId);
+            const matchedCourse = coursesList.find(c => {
+              const codeVal = c.code || c.course_code || '';
+              const titleVal = c.title || c.name || c.course_display_name || '';
+              return (
+                codeVal === selectedCourseId ||
+                c.id === dbCourseId ||
+                (codeVal && selectedCourseId && codeVal.toUpperCase().includes(selectedCourseId.toUpperCase())) ||
+                (titleVal && selectedCourseId && titleVal.toUpperCase().includes(selectedCourseId.toUpperCase()))
+              );
+            });
             if (matchedCourse) {
               console.log('TeacherDashboard: matched class ID via courses lookup:', matchedCourse.id);
               return matchedCourse.id;
@@ -510,6 +538,12 @@ export default function TeacherDashboard({
       if (resolvedId) {
         fetchStudentsAndProgress(resolvedId);
       } else {
+        const savedCourseId = (localStorage.getItem('lms_course_id') || '').trim();
+        if (savedCourseId && savedCourseId.toUpperCase() !== String(selectedCourseId || '').trim().toUpperCase()) {
+          console.log('TeacherDashboard: falling back directly to saved lms_course_id:', savedCourseId);
+          fetchStudentsAndProgress(savedCourseId);
+          return;
+        }
         // Fall back to resolving from dbCourseId by querying classroom_courses
         const coursesUrl = `${supabaseUrl}/rest/v1/classroom_courses?or=(code.eq.${dbCourseId},id.eq.${dbCourseId})&select=id`;
         fetchWithTimeoutAndRetry(coursesUrl, {
@@ -544,28 +578,45 @@ export default function TeacherDashboard({
       return;
     }
 
+    if (!catalog || !Array.isArray(catalog.courses) || catalog.courses.length === 0) {
+      return;
+    }
+
+    let isCancelled = false;
     const teacherEmail = currentTeacherEmail;
     const supabaseToken = getValidSupabaseToken(supabaseKey);
 
-    // Step 1: Fetch classroom_course_memberships where role is teacher for this email
-    const teacherCoursesUrl = `${supabaseUrl}/rest/v1/classroom_course_members?email=eq.${teacherEmail}&role=eq.teacher&select=course_id,name`;
-    
-    fetch(teacherCoursesUrl, {
-      headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseToken}`
-      }
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch teacher course memberships');
-        return res.json();
-      })
-      .then((memberships) => {
+    const clearDirectoryState = () => {
+      if (isCancelled) return;
+      setAllStudents([]);
+      setAllAttempts([]);
+      setTabSelectedStudent(null);
+    };
+
+    const loadStudentsDirectory = async () => {
+      try {
+        const emailFilter = buildTeacherEmailFilter(teacherEmail);
+        if (!emailFilter) {
+          clearDirectoryState();
+          return;
+        }
+
+        // Step 1: Fetch classroom_course_memberships where role is teacher for this email or username
+        const teacherCoursesUrl = `${supabaseUrl}/rest/v1/classroom_course_members?${emailFilter}&role=eq.teacher&select=*`;
+        const membershipsRes = await fetchWithTimeoutAndRetry(teacherCoursesUrl, {
+          headers: {
+            'apikey': supabaseKey,
+            'Authorization': `Bearer ${supabaseToken}`
+          }
+        });
+        if (!membershipsRes.ok) throw new Error(`Failed to fetch teacher course memberships (HTTP ${membershipsRes.status})`);
+        const memberships = await membershipsRes.json();
+        console.log('TeacherDashboard Directory: memberships returned:', memberships);
+        if (isCancelled) return;
+
         if (!Array.isArray(memberships) || memberships.length === 0) {
-          setAllStudents([]);
-          setAllAttempts([]);
-          setTabSelectedStudent(null);
-          return null;
+          clearDirectoryState();
+          return;
         }
 
         // Resolve teacher display name
@@ -574,60 +625,62 @@ export default function TeacherDashboard({
           setProfileTeacherName(teacherMember.name);
         }
 
-        const teacherCourseIds = memberships.map((m) => m.course_id);
-
-        // Step 2: Fetch classroom_courses corresponding to only the courses taught by this teacher
-        const coursesUrl = `${supabaseUrl}/rest/v1/classroom_courses?id=in.(${teacherCourseIds.join(',')})&select=id,code,title`;
-        return fetchWithTimeoutAndRetry(coursesUrl, {
-          headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseToken}`
+        // Step 2: Fetch classroom_courses for these IDs (fall back to membership metadata if empty/unavailable)
+        const courseIdInList = buildPostgrestInList(memberships.map((m) => m.course_id));
+        let coursesList = [];
+        if (courseIdInList) {
+          const coursesUrl = `${supabaseUrl}/rest/v1/classroom_courses?id=in.(${courseIdInList})&select=*`;
+          try {
+            const coursesRes = await fetchWithTimeoutAndRetry(coursesUrl, {
+              headers: {
+                'apikey': supabaseKey,
+                'Authorization': `Bearer ${supabaseToken}`
+              }
+            });
+            if (coursesRes.ok) {
+              const parsedCourses = await coursesRes.json();
+              if (Array.isArray(parsedCourses)) {
+                coursesList = parsedCourses;
+              }
+            }
+          } catch (courseErr) {
+            console.warn('TeacherDashboard Directory: failed to fetch classroom_courses metadata, falling back to memberships:', courseErr);
           }
-        });
-      })
-      .then((res) => {
-        if (!res) return null;
-        if (!res.ok) throw new Error('Failed to fetch courses list');
-        return res.json();
-      })
-      .then((coursesList) => {
-        if (!coursesList || !Array.isArray(coursesList) || coursesList.length === 0) {
-          setAllStudents([]);
-          setAllAttempts([]);
-          setTabSelectedStudent(null);
-          return;
         }
+        if (isCancelled) return;
 
-        // Filter: only keep courses that are defined in the active catalog
-        const catalogIds = catalog?.courses.map((x) => x.id) || [];
-        const catalogDbCourseIds = catalog?.courses.map((x) => mapCatalogIdToDbId(x.id)) || [];
-        const activeCoursesList = coursesList.filter(
-          (c) => catalogDbCourseIds.includes(c.id) || catalogDbCourseIds.includes(c.code) || catalogIds.includes(c.code) || catalogIds.includes(c.id)
-        );
+        const activeCoursesList = resolveDirectoryCourses({
+          memberships,
+          coursesList,
+          catalogCourses: catalog.courses,
+          mapCatalogIdToDbId,
+          savedCourseId: localStorage.getItem('lms_course_id') || ''
+        });
+        console.log('TeacherDashboard Directory: resolved activeCoursesList:', activeCoursesList);
 
         if (activeCoursesList.length === 0) {
-          setAllStudents([]);
-          setAllAttempts([]);
-          setTabSelectedStudent(null);
+          clearDirectoryState();
           return;
         }
 
-        // For each course in the teacher's courses, fetch members and progress in parallel
+        // For each resolved class, fetch student members and progress in parallel
         const memberPromises = [];
         const progressPromises = [];
 
         activeCoursesList.forEach((c) => {
-          // Fetch members (students) for this course
-          const mUrl = `${supabaseUrl}/rest/v1/classroom_course_members?course_id=eq.${c.id}&role=eq.student&select=google_user_id,name,email`;
+          const mUrl = `${supabaseUrl}/rest/v1/classroom_course_members?course_id=eq.${encodeURIComponent(c.id)}&role=eq.student&select=*`;
           const mPromise = fetchWithTimeoutAndRetry(mUrl, {
             headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseToken}` }
           })
-            .then((res) => res.json())
+            .then((res) => (res.ok ? res.json() : []))
             .then((data) => {
               if (Array.isArray(data)) {
                 return data.map((m) => ({
                   ...m,
+                  email: m.email || m.student_email || m.user_email || '',
                   courseId: c.code || c.id,
+                  dbCourseId: c.id,
+                  catalogId: c.catalogId,
                   courseTitle: c.title
                 }));
               }
@@ -636,102 +689,106 @@ export default function TeacherDashboard({
             .catch(() => []);
           memberPromises.push(mPromise);
 
-          // Fetch progress (only for this course)
-          const catalogId = mapDbIdToCatalogId(c.id);
-          const pUrl = `${supabaseUrl}/rest/v1/activity_progress?or=(course_id.eq.${c.id},course_id.eq.${catalogId})&select=user_id,course_id,lesson_id,page_id,task_id,status,is_completed`;
+          const catalogId = c.catalogId || mapDbIdToCatalogId(c.id);
+          const pUrl = `${supabaseUrl}/rest/v1/activity_progress?or=(course_id.eq.${encodeURIComponent(c.id)},course_id.eq.${encodeURIComponent(catalogId)})&select=user_id,course_id,lesson_id,page_id,task_id,status,is_completed`;
           const pPromise = fetchWithTimeoutAndRetry(pUrl, {
             headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseToken}` }
           })
-            .then((res) => res.json())
-            .then((data) => Array.isArray(data) ? data.filter(isCurrentProgressRecord) : [])
+            .then((res) => (res.ok ? res.json() : []))
+            .then((data) => (Array.isArray(data) ? data.filter(isCurrentProgressRecord) : []))
             .catch(() => []);
           progressPromises.push(pPromise);
         });
 
-        Promise.all(memberPromises).then((results) => {
-          const mergedMembers = results.flat();
-          const uniqueEmails = [...new Set(mergedMembers.map((m) => m.email).filter(Boolean))];
-          const uniqueUsernames = uniqueEmails.map((e) => e.split('@')[0]);
+        const [memberResults, progressResults] = await Promise.all([
+          Promise.all(memberPromises),
+          Promise.all(progressPromises)
+        ]);
+        if (isCancelled) return;
 
-          const fetchProfiles = () => {
-            if (uniqueUsernames.length === 0) return Promise.resolve([]);
-            const profilesUrl = `${supabaseUrl}/rest/v1/user_profiles?username=in.(${uniqueUsernames.map(u => `"${u}"`).join(',')})&select=*`;
-            return fetchWithTimeoutAndRetry(profilesUrl, {
-              headers: {
-                'apikey': supabaseKey,
-                'Authorization': `Bearer ${supabaseToken}`
-              }
-            })
-              .then(res => res.ok ? res.json() : [])
-              .catch(() => []);
-          };
+        setAllAttempts(progressResults.flat());
 
-          fetchProfiles().then((profiles) => {
-            console.log('TeacherDashboard Directory: fetched profiles:', profiles);
-            // Group members by email so a student enrolled in multiple courses has a single profile containing all courses
-            const studentMap = {};
-            mergedMembers.forEach((m) => {
-              if (!m.email) return;
-              const email = m.email.toLowerCase();
-              if (!studentMap[email]) {
-                const usernamePart = m.email.split('@')[0].toLowerCase();
-                const profile = profiles.find(p => 
-                  p.email?.toLowerCase() === email || 
-                  p.username?.toLowerCase() === usernamePart
-                );
+        const mergedMembers = memberResults.flat();
+        const uniqueEmails = [...new Set(mergedMembers.map((m) => m.email).filter(Boolean))];
+        const uniqueUsernames = uniqueEmails.map((e) => e.split('@')[0]).filter(Boolean);
+        const usernameInList = buildPostgrestInList(uniqueUsernames);
 
-                const dbName = profile?.name || m.name || m.email.split('@')[0];
-                const dbCode = profile ? (profile['student code'] || profile.student_code) : '';
-                const displayName = dbCode ? `${dbName} ${dbCode}` : dbName;
-
-                studentMap[email] = {
-                  id: m.google_user_id || m.email,
-                  name: displayName,
-                  email: m.email,
-                  username: profile?.username || usernamePart,
-                  password: profile?.password || '',
-                  gender: profile?.gender || '',
-                  courses: []
-                };
-              }
-              // Check if course already added
-              if (!studentMap[email].courses.some((x) => x.id === m.courseId)) {
-                studentMap[email].courses.push({
-                  id: m.courseId,
-                  title: m.courseTitle
-                });
-              }
-            });
-
-            const studentsList = Object.values(studentMap);
-            if (studentsList.length > 0) {
-              setAllStudents(studentsList);
-              setTabSelectedStudent(studentsList[0]);
-            } else {
-              setAllStudents([]);
-              setTabSelectedStudent(null);
+        let profiles = [];
+        if (usernameInList) {
+          const profilesUrl = `${supabaseUrl}/rest/v1/user_profiles?username=in.(${usernameInList})&select=*`;
+          profiles = await fetchWithTimeoutAndRetry(profilesUrl, {
+            headers: {
+              'apikey': supabaseKey,
+              'Authorization': `Bearer ${supabaseToken}`
             }
-          });
+          })
+            .then((res) => (res.ok ? res.json() : []))
+            .catch(() => []);
+        }
+        if (isCancelled) return;
+
+        console.log('TeacherDashboard Directory: fetched profiles:', profiles);
+        // Group members by email so a student enrolled in multiple classes has a single profile containing all courses
+        const studentMap = {};
+        mergedMembers.forEach((m) => {
+          if (!m.email) return;
+          const email = m.email.toLowerCase();
+          if (!studentMap[email]) {
+            const usernamePart = m.email.split('@')[0].toLowerCase();
+            const profile = profiles.find((p) =>
+              p.email?.toLowerCase() === email ||
+              p.username?.toLowerCase() === usernamePart
+            );
+
+            const dbName = profile?.name || m.name || m.email.split('@')[0];
+            const dbCode = profile ? (profile['student code'] || profile.student_code) : '';
+            const displayName = dbCode ? `${dbName} ${dbCode}` : dbName;
+
+            studentMap[email] = {
+              id: m.google_user_id || m.email,
+              name: displayName,
+              email: m.email,
+              username: profile?.username || usernamePart,
+              password: profile?.password || '',
+              gender: profile?.gender || '',
+              courses: []
+            };
+          }
+          if (!studentMap[email].courses.some((x) => x.id === m.courseId)) {
+            studentMap[email].courses.push({
+              id: m.courseId,
+              dbCourseId: m.dbCourseId,
+              catalogId: m.catalogId,
+              title: m.courseTitle
+            });
+          }
         });
 
-        Promise.all(progressPromises).then((results) => {
-          const mergedProgress = results.flat();
-          setAllAttempts(mergedProgress);
-        });
-      })
-      .catch((err) => {
+        const studentsList = Object.values(studentMap);
+        if (studentsList.length > 0) {
+          setAllStudents(studentsList);
+          setTabSelectedStudent((prev) =>
+            (prev && studentsList.find((s) => s.email?.toLowerCase() === prev.email?.toLowerCase())) ||
+            studentsList[0]
+          );
+        } else {
+          setAllStudents([]);
+          setTabSelectedStudent(null);
+        }
+      } catch (err) {
         console.error('Failed to load all student info:', err);
-        setAllStudents([]);
-        setAllAttempts([]);
-        setTabSelectedStudent(null);
-      });
+        clearDirectoryState();
+      }
+    };
+
+    loadStudentsDirectory();
+    return () => {
+      isCancelled = true;
+    };
   }, [catalog, isDbMode, supabaseUrl, supabaseKey, currentTeacherEmail]);
 
   const filteredStudents = useMemo(() => {
-    return allStudents.filter(
-      (s) => s.name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
-             s.email.toLowerCase().includes(studentSearchQuery.toLowerCase())
-    );
+    return filterDirectoryStudents(allStudents, studentSearchQuery);
   }, [allStudents, studentSearchQuery]);
 
   // Group pages in the selected module into Lessons.
@@ -3914,7 +3971,9 @@ export default function TeacherDashboard({
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
                   {filteredStudents.length === 0 ? (
                     <div style={{ padding: '32px 16px', textAlign: 'center', color: '#9ca3af', fontSize: '15px' }}>
-                      No students found matching your search.
+                      {allStudents.length === 0
+                        ? 'No students found in your classes.'
+                        : 'No students found matching your search.'}
                     </div>
                   ) : (
                     filteredStudents.map((s) => {
@@ -4034,14 +4093,14 @@ export default function TeacherDashboard({
                     <h4 style={{ fontSize: '16px', color: '#1f2937', marginBottom: '16px', fontWeight: '700' }}>Enrolled Courses & Progress</h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                       {tabSelectedStudent.courses.map((c) => {
-                        const catalogId = mapDbIdToCatalogId(c.id);
+                        const catalogId = c.catalogId || mapDbIdToCatalogId(c.id);
                         const courseInfo = catalog?.courses.find((x) => x.id === c.id || x.id === catalogId);
                         const totalTasks = Number(courseInfo?.taskCount) || 0;
                         
                         // Filter attempts for this student & course
                         const courseAttempts = allAttempts.filter(
                           (a) => a.user_id?.trim().toLowerCase() === tabSelectedStudent.email.trim().toLowerCase() &&
-                                 (a.course_id === c.id || a.course_id === catalogId || (courseInfo && a.course_id === courseInfo.id))
+                                 (a.course_id === c.id || a.course_id === c.dbCourseId || a.course_id === catalogId || (courseInfo && a.course_id === courseInfo.id))
                         );
                         
                         // Count completed unique tasks
@@ -4283,9 +4342,9 @@ export default function TeacherDashboard({
                 </div>
                 
                 {(() => {
-                  const query = studentSearchQuery.toLowerCase();
+                  const query = studentSearchQuery.trim().toLowerCase();
                   const courseResults = catalog?.courses.filter(c => c.title?.toLowerCase().includes(query) || c.id.toLowerCase().includes(query)) || [];
-                  const studentResults = allStudents.filter(s => s.name.toLowerCase().includes(query) || s.email.toLowerCase().includes(query)) || [];
+                  const studentResults = filterDirectoryStudents(allStudents, studentSearchQuery);
                   
                   if (courseResults.length === 0 && studentResults.length === 0) {
                     return (

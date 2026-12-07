@@ -546,6 +546,18 @@
             if (String(field.value).includes('most diamonds')) field.value = "Don't let a diamond fall past me!";
           }
         }
+        // Keep the original coordinate input loop running through all ten catches.
+        // The old four-catch milestone stops the crystal and interrupts play.
+        const firstMilestone = blocks['g(l!eM8,w^JRmuDh~HX:'];
+        const milestoneLiteral = firstMilestone && blocks[firstMilestone.inputs?.OPERAND2?.block];
+        if (milestoneLiteral?.fields?.TEXT) milestoneLiteral.fields.TEXT.value = '10';
+        else if (milestoneLiteral?.fields?.NUM) milestoneLiteral.fields.NUM.value = '10';
+
+        // Use the project's own loss broadcast, not a sampled sprite position.
+        // This avoids a false loss during a catch, teleport or transition.
+        const lossMessage = blocks['SNxV9ku3UN)iIicUPfZ('];
+        const lossPrefix = lossMessage && blocks[lossMessage.inputs?.STRING1?.block];
+        if (lossPrefix?.fields?.TEXT) lossPrefix.fields.TEXT.value = 'Game over! Diamonds: ';
         let active = false;
         let finished = false;
         let timer;
@@ -566,7 +578,6 @@
           clearInterval(timer);
           timer = setInterval(() => {
             if (Number(score.value) >= 10) finish(true);
-            else if (crystal.visible && crystal.y < -90) finish(false);
           }, 16);
         });
         vm.on('PROJECT_STOP_ALL', () => {

@@ -1,3 +1,4 @@
+import { resolveModuleTaskCounts } from '../lib/activityManifest.js';
 import { isCurrentProgressRecord } from '../lib/vp2RemovedFinishTasks.js';
 import { getMainPlatformSignOutUrl } from '../lib/authConfig';
 import { useEffect, useState, useMemo, useRef } from 'react';
@@ -290,7 +291,6 @@ export default function TeacherDashboard({
     fetch(courseIndexUrl)
       .then((res) => res.json())
       .then(async (data) => {
-        setSelectedCourseData(data);
         if (data.lessons && data.lessons.length > 0) {
           // Fetch all modules' data in parallel to calculate absolute lesson offsets
           const modulePromises = data.lessons.map((mod) => {
@@ -301,7 +301,11 @@ export default function TeacherDashboard({
           });
           
           const modulesData = await Promise.all(modulePromises);
-          setCourseModulesData(modulesData.filter(Boolean));
+          const sourceModules = data.lessons.map((mod, index) => ({ ...modulesData[index], ...mod, pages: mod.pages || modulesData[index]?.pages, lessons: mod.lessons || modulesData[index]?.lessons }));
+          const resolved = await resolveModuleTaskCounts(data.id || selectedCourseId, sourceModules);
+          data = { ...data, lessons: resolved, taskCount: resolved.reduce((sum, mod) => sum + mod.taskCount, 0) };
+          setSelectedCourseData(data);
+          setCourseModulesData(resolved);
 
           // In catalog structure, lessons represent modules
           const savedModuleId = sessionStorage.getItem('teacher_selected_module_id');
@@ -4095,7 +4099,7 @@ export default function TeacherDashboard({
                       {tabSelectedStudent.courses.map((c) => {
                         const catalogId = c.catalogId || mapDbIdToCatalogId(c.id);
                         const courseInfo = catalog?.courses.find((x) => x.id === c.id || x.id === catalogId);
-                        const totalTasks = Number(courseInfo?.taskCount) || 0;
+                        const totalTasks = Number(selectedCourseData?.id === catalogId ? selectedCourseData.taskCount : courseInfo?.taskCount) || 0;
                         
                         // Filter attempts for this student & course
                         const courseAttempts = allAttempts.filter(
@@ -4202,8 +4206,8 @@ export default function TeacherDashboard({
                                     });
                                     
                                     const modCompleted = modCompletedSet.size;
-                                    const modTotal = mod.taskCount || 40; // Fallback module task count
-                                    const modPercentage = Math.min(100, Math.round((modCompleted / modTotal) * 100));
+                                    const modTotal = Number(mod.taskCount) || 0;
+                                    const modPercentage = modTotal > 0 ? Math.min(100, Math.round((modCompleted / modTotal) * 100)) : 0;
 
                                     // Extract module prefix e.g. M1, M2 or fallback to index
                                     const modLabel = mod.id.split('-')[0] || `M${idx + 1}`;

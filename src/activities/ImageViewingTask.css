@@ -1,11 +1,19 @@
+/* Match the purple lesson background used by other VP2 activities.
+   Scope to the active image viewer so other task types remain unchanged. */
+.app-shell:has(.image-viewing-task) {
+  background: var(--lms-purple, #7c3aed);
+}
+
 .image-viewing-task {
   width: min(90%, 84rem);
-  margin: clamp(1rem, 3vw, 2.25rem) auto 0;
+  margin: clamp(1rem, 3vw, 2.25rem) auto 5rem;
   padding: clamp(.75rem, 2vw, 1.75rem);
   box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .85);
   border-radius: 1.25rem;
   background: #f5f4f7;
   color: #253047;
+  box-shadow: 0 12px 32px rgba(41, 15, 85, .18);
 }
 
 .image-viewing-task__panel {

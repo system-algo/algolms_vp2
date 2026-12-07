@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function ScratchDemoPlayer({ project, title }) {
+export default function ScratchDemoPlayer({ project, title, onTaskCompleted, alreadyCompleted = false }) {
   const frame = useRef(null);
+  const reported = useRef(false);
+  const completionRef = useRef({ onTaskCompleted, alreadyCompleted });
+  completionRef.current = { onTaskCompleted, alreadyCompleted };
   const answerBelowStage = project === 'M2L1_1_Task_3_Demo.sb3';
   const [running, setRunning] = useState(false);
   const [ready, setReady] = useState(false);
@@ -11,6 +14,15 @@ export default function ScratchDemoPlayer({ project, title }) {
   useEffect(() => {
     function onMessage(event) {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
+      if (event.data?.type === 'SCRATCH_DEMO_RESULT' &&
+          project === 'M2L1_1_Task_3_Demo.sb3' &&
+          event.data.project === project && event.data.won === true &&
+          !reported.current && !completionRef.current.alreadyCompleted) {
+        reported.current = true;
+        completionRef.current.onTaskCompleted?.({
+          isCorrect: true, completed: true, score: 1, maxScore: 1, autoTransition: true,
+        });
+      }
       if (event.data?.type === 'SCRATCH_DEMO_RUNNING') setRunning(event.data.running === true);
       if (event.data?.type === 'SCRATCH_DEMO_READY') {
         setReady(true);
@@ -34,7 +46,7 @@ export default function ScratchDemoPlayer({ project, title }) {
       window.clearInterval(poll);
       window.clearTimeout(timeout);
     };
-  }, [attempt]);
+  }, [attempt, project]);
 
   function control(type) {
     const player = frame.current?.contentWindow;
@@ -60,7 +72,7 @@ export default function ScratchDemoPlayer({ project, title }) {
         key={attempt}
         ref={frame}
         title={title}
-        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=5${answerBelowStage ? '&answerBelowStage=true' : ''}`}
+        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=6${answerBelowStage ? '&answerBelowStage=true' : ''}`}
         allow="autoplay"
         style={{ display: 'block', width: '100%', aspectRatio: answerBelowStage ? '480 / 480' : '4 / 3', border: 0 }}
       />

@@ -1197,7 +1197,7 @@ export default function ActivityRouter(props) {
   }
 
   if (nextTask.demoFullPage && nextTask.demo_project_id) {
-    return <ScratchDemoPlayer key={taskId} project={nextTask.demo_project_id} title={nextTask.title} />;
+    return <ScratchDemoPlayer key={taskId} project={nextTask.demo_project_id} title={nextTask.title} onTaskCompleted={reportTaskCompleted} alreadyCompleted={props.completedTaskIds?.includes(String(taskId))} />;
   }
 
   if (rendererType === 'scratch-task') {

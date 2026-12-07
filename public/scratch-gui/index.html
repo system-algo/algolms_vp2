@@ -528,6 +528,61 @@
         storage.__algoLibraryAssetFallback = true;
       }
 
+      // This demo has a finite ten-diamond challenge; other projects are untouched.
+      function configureDiamondChallenge(vm) {
+        const stage = vm.runtime.getTargetForStage();
+        const gobo = vm.runtime.targets.find(t => t.isOriginal && t.sprite?.name === 'Gobo');
+        const crystal = vm.runtime.targets.find(t => t.isOriginal && t.sprite?.name === 'Crystal');
+        if (!stage || !gobo || !crystal) return;
+        const score = Object.values(stage.variables).find(v => v.name === 'Diamonds');
+        if (!score) return;
+        const blocks = gobo.blocks._blocks;
+        for (const b of Object.values(blocks)) {
+          const input = b.inputs?.MESSAGE;
+          const literal = input && blocks[input.block];
+          if (literal?.fields?.TEXT) {
+            const field = literal.fields.TEXT;
+            if (String(field.value).includes('endless game')) field.value = 'Collect 10 diamonds to win!';
+            if (String(field.value).includes('most diamonds')) field.value = "Don't let a diamond fall past me!";
+          }
+        }
+        let active = false;
+        let finished = false;
+        let timer;
+        const finish = (won) => {
+          if (!active || finished) return;
+          finished = true;
+          active = false;
+          clearInterval(timer);
+          if (won) score.value = 10;
+          vm.stopAll();
+          crystal.setVisible(false);
+          // Scratch VM's native speech event renders the final result on the stage.
+          vm.runtime.emit('SAY', gobo, 'say', won ? 'You win!' : 'Game over!');
+        };
+        vm.on('PROJECT_RUN_START', () => {
+          if (finished || active) return;
+          active = true;
+          clearInterval(timer);
+          timer = setInterval(() => {
+            if (Number(score.value) >= 10) finish(true);
+            else if (crystal.visible && crystal.y < -90) finish(false);
+          }, 16);
+        });
+        vm.on('PROJECT_STOP_ALL', () => {
+          active = false;
+          clearInterval(timer);
+        });
+        const greenFlag = vm.greenFlag.bind(vm);
+        vm.greenFlag = (...args) => {
+          clearInterval(timer);
+          active = false;
+          finished = false;
+          score.value = 0;
+          return greenFlag(...args);
+        };
+      }
+
       const boundDemoVMs = new WeakSet();
       function bindDemoVM(vm) {
         if (boundDemoVMs.has(vm)) return;
@@ -582,6 +637,7 @@
             console.log('[AlgoLMS Bridge] Project successfully loaded into VM!');
             if (isPlayerOnly) {
               bindDemoVM(vm);
+              if (projectUrl === 'M2L1_2_Task_2_Demo.sb3') configureDiamondChallenge(vm);
               configureScratchToolbox();
               // Never signal readiness before the SB3 has completed loading.
               window.__algoDemoLoaded = true;

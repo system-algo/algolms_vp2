@@ -1,3 +1,4 @@
+import { resolveModuleTaskCounts } from '../lib/activityManifest.js';
 import { isCurrentProgressRecord, isRemovedFinishTask } from '../lib/vp2RemovedFinishTasks.js';
 import { getMainPlatformSignOutUrl } from '../lib/authConfig';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -378,7 +379,7 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
 
         // VP currently stores pages directly inside each module in the course index.
         // This also supports a future module.index or /MODULE/index.json structure.
-        const loadedModules = await Promise.all(
+        const catalogModules = await Promise.all(
           modules.map(async (module) => {
             if (
               (Array.isArray(module.pages) && module.pages.length > 0) ||
@@ -402,6 +403,7 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
           })
         );
 
+        const loadedModules = await resolveModuleTaskCounts(selectedCourseId, catalogModules);
         let globalLessonCounter = 1;
 
         const structuredModules = modules.map((module, moduleIndex) => {
@@ -489,7 +491,7 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
             number: moduleIndex + 1,
             lessons,
             pageCount: module.pageCount || flatPages.length,
-            taskCount: module.taskCount,
+            taskCount: loadedModule.taskCount,
           };
         });
 
@@ -634,7 +636,7 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
       });
     }
     if (totalTasksInModule === 0) {
-      totalTasksInModule = activeModule.taskCount || 90; // Default fallback if no tasks loaded
+      totalTasksInModule = activeModule.taskCount || 0;
     }
 
     // If we have successfully fetched progress records:
@@ -653,7 +655,7 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
         }
       });
 
-      const percentage = Math.min(100, Math.round((correctTasks.size / totalTasksInModule) * 100));
+      const percentage = totalTasksInModule > 0 ? Math.min(100, Math.round((correctTasks.size / totalTasksInModule) * 100)) : 0;
 
       // Console logging for verification
       console.log({

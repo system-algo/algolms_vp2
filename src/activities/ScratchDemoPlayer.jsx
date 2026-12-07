@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function ScratchDemoPlayer({ project, title }) {
   const frame = useRef(null);
+  const answerBelowStage = project === 'M2L1_1_Task_3_Demo.sb3';
   const [running, setRunning] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -59,9 +60,9 @@ export default function ScratchDemoPlayer({ project, title }) {
         key={attempt}
         ref={frame}
         title={title}
-        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=4`}
+        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=5${answerBelowStage ? '&answerBelowStage=true' : ''}`}
         allow="autoplay"
-        style={{ display: 'block', width: '100%', aspectRatio: '4 / 3', border: 0 }}
+        style={{ display: 'block', width: '100%', aspectRatio: answerBelowStage ? '480 / 480' : '4 / 3', border: 0 }}
       />
     </section>
   );

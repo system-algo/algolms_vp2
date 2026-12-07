@@ -18,8 +18,10 @@
       const storageKeyParam = params.get('storageKey') || (projectUrl.includes('M3L4_Game') ? 'M3L4_Shared_Game' : (projectUrl.includes('M5L5_Chatbot') ? 'M5L5_Shared_Chatbot' : ''));
 
       const isPlayerOnly = params.get('isPlayerOnly') === 'true' || params.get('mode') === 'player';
+      const answerBelowStage = isPlayerOnly && params.get('answerBelowStage') === 'true' && projectUrl === 'M2L1_1_Task_3_Demo.sb3';
       if (isPlayerOnly) {
         document.documentElement.classList.add('is-player-only');
+        if (answerBelowStage) document.documentElement.classList.add('demo-answer-below-stage');
         const style = document.createElement('style');
         style.textContent = `
           html.is-player-only, html.is-player-only body {
@@ -88,6 +90,22 @@
             transform-origin: center center !important;
             z-index: 10 !important;
           }
+          /* Keep the original Scratch question mounted and interactive, but
+             position it just outside the game canvas for coordinate practice. */
+          html.demo-answer-below-stage [class*="stage_stage-bottom-wrapper_"],
+          html.demo-answer-below-stage [class*="stage_stageBottomWrapper_"],
+          html.demo-answer-below-stage [class*="stage_stage-overlays_"],
+          html.demo-answer-below-stage [class*="stage_stage-wrapper_"] {
+            overflow: visible !important;
+          }
+          html.demo-answer-below-stage [class*="stage_question-wrapper_"],
+          html.demo-answer-below-stage [class*="stage_questionWrapper_"] {
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            bottom: auto !important;
+            left: 0 !important;
+            pointer-events: auto !important;
+          }
           html.is-player-only [class*="stage_stage_"],
           html.is-player-only [class*="stage_stage-wrapper_"] canvas {
             max-width: none !important;
@@ -106,12 +124,16 @@
           const w = stage.offsetWidth || 480;
           const h = stage.offsetHeight || 360;
           const maxScale = params.get('fitStage') === 'true' ? Infinity : 1;
-          const scale = Math.min(maxScale, window.innerWidth / w, window.innerHeight / h);
+          const answerSpace = answerBelowStage ? 120 : 0;
+          const scale = Math.min(maxScale, window.innerWidth / w, window.innerHeight / (h + answerSpace));
           if (!Number.isFinite(scale) || scale <= 0) return false;
+          const top = answerBelowStage ? `${(window.innerHeight - answerSpace * scale) / 2}px` : '50%';
           const transform = `translate(-50%, -50%) scale(${scale})`;
-          if (fittedStage !== stageWrapper || fittedTransform !== transform) {
+          const layoutKey = `${transform}|${top}`;
+          if (fittedStage !== stageWrapper || fittedTransform !== layoutKey) {
             fittedStage = stageWrapper;
-            fittedTransform = transform;
+            fittedTransform = layoutKey;
+            stageWrapper.style.setProperty('top', top, 'important');
             stageWrapper.style.setProperty('transform', transform, 'important');
             // Scratch caches the canvas rectangle. Notify it after CSS scaling
             // so mouse sensing uses the same coordinates as the visible stage.

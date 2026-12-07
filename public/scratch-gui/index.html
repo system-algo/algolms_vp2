@@ -594,6 +594,62 @@
         };
       }
 
+      // Only the comet challenge uses the countdown/life win condition.
+      function configureCometChallenge(vm) {
+        const runtime = vm.runtime;
+        const findVariable = name => {
+          const targets = [runtime.getTargetForStage(), ...runtime.targets];
+          return targets.flatMap(t => Object.values(t?.variables || {}))
+            .find(v => v.name === name);
+        };
+        const life = findVariable('Life');
+        const timer = findVariable('Timer');
+        if (!life || !timer) return;
+        let active = false;
+        let countdownStarted = false;
+        let finished = false;
+        let interval;
+        const cancel = () => {
+          active = false;
+          clearInterval(interval);
+        };
+        const check = () => {
+          if (!active || finished) return;
+          const remaining = Number(timer.value);
+          const lives = Number(life.value);
+          if (!Number.isFinite(remaining) || !Number.isFinite(lives)) return;
+          if (remaining > 0) countdownStarted = true;
+          if (!countdownStarted || (remaining > 0 && lives > 0)) return;
+          finished = true;
+          cancel();
+          const won = remaining <= 0 && lives > 0;
+          vm.stopAll();
+          window.parent.postMessage({
+            type: 'SCRATCH_DEMO_RESULT',
+            project: projectUrl,
+            won,
+          }, window.location.origin);
+        };
+        const greenFlag = vm.greenFlag.bind(vm);
+        vm.greenFlag = (...args) => {
+          cancel();
+          finished = false;
+          countdownStarted = false;
+          const result = greenFlag(...args);
+          active = true;
+          interval = setInterval(check, 16);
+          return result;
+        };
+        runtime.on('AFTER_EXECUTE', check);
+        vm.on('PROJECT_RUN_STOP', () => {
+          if (!active) return;
+          check();
+          cancel();
+        });
+        // A user clicking Stop must never be treated as a natural finish.
+        window.__algoCancelComet = cancel;
+      }
+
       const boundDemoVMs = new WeakSet();
       function bindDemoVM(vm) {
         if (boundDemoVMs.has(vm)) return;
@@ -649,6 +705,7 @@
             if (isPlayerOnly) {
               bindDemoVM(vm);
               if (projectUrl === 'M2L1_2_Task_2_Demo.sb3') configureDiamondChallenge(vm);
+               if (projectUrl === 'M2L1_1_Task_3_Demo.sb3') configureCometChallenge(vm);
               configureScratchToolbox();
               // Never signal readiness before the SB3 has completed loading.
               window.__algoDemoLoaded = true;
@@ -986,7 +1043,8 @@
             const demoVm = window.vm || window.__scratchProjectLoader?.props?.vm;
             if (!window.__algoDemoLoaded || !demoVm) return;
             if (e.data.type === 'SCRATCH_DEMO_STOP') {
-              if (typeof demoVm.stopAll === 'function') demoVm.stopAll();
+              window.__algoCancelComet?.();
+               if (typeof demoVm.stopAll === 'function') demoVm.stopAll();
             } else {
               if (typeof demoVm.greenFlag === 'function') demoVm.greenFlag();
               else demoVm.runtime?.startHats?.('event_whenflagclicked');

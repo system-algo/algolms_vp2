@@ -16,56 +16,6 @@ function getTaskId(task) {
   ).trim();
 }
 
-function getTaskMarker(task, index, total, allTasks = []) {
-  const title = String(task?.title || task?.instruction || task?.question || task?.bodyText || '').toLowerCase();
-  const type = String(task?.level_type || task?.type || task?.activityType || task?.selectedType || '').toLowerCase();
-
-  // Rating / Vote task -> smiley icon
-  if (
-    type === 'rating' ||
-    type === 'feedback-rating-task' ||
-    type === 'feedback_rating_task' ||
-    task?.activityType === 'feedback-rating-task' ||
-    task?.selectedType === 'feedback-rating-task' ||
-    task?.activityType === 'feedback_rating_task' ||
-    task?.selectedType === 'feedback_rating_task' ||
-    title.includes('rate') ||
-    title.includes('rating') ||
-    title.includes('vote') ||
-    title.includes('like the') ||
-    /did you like/i.test(title)
-  ) {
-    return 'emoji';
-  }
-
-  // Bonus / Star task -> Star
-  if (
-    task?.isBonus ||
-    title.includes('star') ||
-    title.includes('bonus')
-  ) {
-    return '★';
-  }
-
-  // When the first task is a rating task (e.g. "Did you like the lesson?"),
-  // LMS numbers the subsequent test tasks starting from 1 (1, 2, 3...)
-  const firstTaskTitle = String(allTasks[0]?.title || allTasks[0]?.instruction || allTasks[0]?.question || '').toLowerCase();
-  const firstTaskType = String(allTasks[0]?.level_type || allTasks[0]?.type || allTasks[0]?.activityType || allTasks[0]?.selectedType || '').toLowerCase();
-  const hasRatingAtStart = Array.isArray(allTasks) && allTasks.length > 0 && (
-    firstTaskType === 'rating' ||
-    firstTaskType === 'feedback-rating-task' ||
-    firstTaskType === 'feedback_rating_task' ||
-    firstTaskTitle.includes('like the') ||
-    /did you like/i.test(firstTaskTitle)
-  );
-
-  if (hasRatingAtStart && index > 0) {
-    return String(index);
-  }
-
-  return String(index + 1);
-}
-
 function getModuleLessonInfo(lessonTitle, pageTitle) {
   const source = `${lessonTitle || ''} ${pageTitle || ''}`;
 
@@ -1426,35 +1376,7 @@ export default function TopNavigation({
                   }
                 >
                   <span className="lms-topbar__step-marker">
-                    {(() => {
-                      const marker = getTaskMarker(
-                        task,
-                        index,
-                        tasks.length,
-                        tasks
-                      );
-                      if (marker === 'emoji') {
-                        return (
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            style={{ display: 'inline-block', verticalAlign: 'middle' }}
-                          >
-                            <circle cx="12" cy="12" r="10" />
-                            <circle cx="8" cy="9.5" r="1.2" fill="currentColor" />
-                            <circle cx="16" cy="9.5" r="1.2" fill="currentColor" />
-                            <line x1="8" y1="15" x2="16" y2="15" />
-                          </svg>
-                        );
-                      }
-                      return marker;
-                    })()}
+                    {index + 1}
                   </span>
 
                   {isCompleted ? (

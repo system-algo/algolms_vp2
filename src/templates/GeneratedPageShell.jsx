@@ -821,7 +821,7 @@ export default function GeneratedPageShell({
           bottom: '24px',
           left: '24px',
           padding: '10px 16px',
-          background: 'rgba(55, 65, 81, 0.88)',
+          background: '#1f2937',
           color: '#ffffff',
           border: '1px solid rgba(255, 255, 255, 0.35)',
           borderRadius: '8px',

@@ -1,3 +1,4 @@
+import { getManifestTasks, loadActivityManifest } from '../lib/activityManifest.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TopNavigation from '../components/TopNavigation.jsx';
 import ActivityRouter from '../activities/ActivityRouter.jsx';
@@ -462,36 +463,9 @@ export default function GeneratedPageShell({
 
     async function loadPage() {
       try {
-        const candidateUrls = [manifestUrl];
-        if (manifestUrl.includes('/VP2_')) {
-          candidateUrls.push(manifestUrl.replace('/VP2_', '/VP_'));
-        } else if (manifestUrl.includes('/VP_')) {
-          candidateUrls.push(manifestUrl.replace('/VP_', '/VP2_'));
-        }
-        if (manifestUrl.includes('/VP2_M3L2_1/')) {
-          candidateUrls.push(manifestUrl.replace('/VP2_M3L2_1/', '/VP2_M3L2_1_track1/'));
-        }
-
-        let nextManifest = null;
-        let successfulManifestUrl = manifestUrl;
-        for (const url of candidateUrls) {
-          try {
-            const manifestResponse = await fetch(url);
-            if (manifestResponse.ok) {
-              const parsed = await manifestResponse.json();
-              if (parsed && Array.isArray(parsed.tasks) && parsed.tasks.length > 0) {
-                nextManifest = parsed;
-                successfulManifestUrl = url;
-                break;
-              } else if (!nextManifest) {
-                nextManifest = parsed;
-                successfulManifestUrl = url;
-              }
-            }
-          } catch (err) {
-            console.warn(`Failed to fetch manifest from ${url}:`, err);
-          }
-        }
+        const loaded = await loadActivityManifest(manifestUrl);
+        let nextManifest = loaded.manifest;
+        const successfulManifestUrl = loaded.url;
 
         if (!nextManifest) {
           nextManifest = {
@@ -551,7 +525,7 @@ export default function GeneratedPageShell({
   }, [manifestUrl, pageInstanceUrl, courseId, lessonId, pageId]);
 
   const tasks = useMemo(() => {
-    return Array.isArray(manifest?.tasks) ? manifest.tasks : [];
+    return getManifestTasks(manifest);
   }, [manifest]);
 
   // Sync taskIndex when manifest loads if task/level query param is present

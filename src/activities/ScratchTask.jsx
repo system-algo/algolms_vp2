@@ -895,8 +895,10 @@ export default function ScratchTask({
                 <div className="scratch-task-req-accordion-list">
                   {checklistItems.map((item) => {
                     const isDone = !!completedItems[item.id];
-                    const isOpen = !!openReqs[item.id];
-                    const hasMedia = !!item.url;
+                    const hasMedia = Boolean(String(item.url || '').trim());
+                    const hasText = Boolean(String(item.text || '').trim()) && String(item.text || '').trim() !== String(item.title || '').trim();
+                    const canExpand = hasMedia || hasText;
+                    const isOpen = canExpand && !!openReqs[item.id];
 
                     return (
                       <div
@@ -905,7 +907,8 @@ export default function ScratchTask({
                       >
                         <div
                           className="scratch-task-req-header"
-                          onClick={() => toggleReqAccordion(item.id)}
+                          onClick={canExpand ? () => toggleReqAccordion(item.id) : undefined}
+                          style={canExpand ? undefined : { cursor: 'default' }}
                         >
                           <button
                             type="button"
@@ -929,6 +932,7 @@ export default function ScratchTask({
                             {item.title || item.text}
                           </span>
 
+                          {canExpand ? (
                           <span className={`scratch-task-req-arrow ${isOpen ? 'open' : ''}`}>
                             <svg
                               width="14"
@@ -947,6 +951,7 @@ export default function ScratchTask({
                               <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                           </span>
+                          ) : <span aria-hidden="true" style={{ width: 14, flexShrink: 0 }} />}
                         </div>
 
                         {isOpen && (
@@ -969,7 +974,7 @@ export default function ScratchTask({
                               </div>
                             )}
 
-                            {item.text && item.text !== item.title && (
+                            {hasText && (
                               <p className="scratch-task-req-desc">
                                 {item.text}
                               </p>

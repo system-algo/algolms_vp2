@@ -990,15 +990,28 @@ export default function ScratchTask({
             {bonusItems.length > 0 && (
               <section className="scratch-task-bonus" aria-label="Bonus tasks">
                 <div className="scratch-task-checklist-heading">BONUS TASKS</div>
-                {bonusItems.map((item, index) => (
+                {bonusItems.map((item, index) => {
+                  const hasText = Boolean(String(item.text || '').trim()) && String(item.text || '').trim() !== String(item.title || '').trim();
+                  const hasMedia = Boolean(String(item.url || '').trim());
+                  const key = `${task?.id || levelPosition}-bonus-${item.id || index}`;
+                  if (!hasText && !hasMedia) {
+                    return (
+                      <div key={key} className="scratch-task-bonus-card">
+                        <div className="scratch-task-bonus-heading" style={{ cursor: 'default' }}>
+                          <span>{item.title}</span>
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
                   <details key={`${task?.id || levelPosition}-bonus-${item.id || index}`} className="scratch-task-bonus-card" open>
                     <summary className="scratch-task-bonus-heading">
                       <span>{item.title}</span>
                       <span className="scratch-task-tip-chevron" aria-hidden="true">⌄</span>
                     </summary>
                     <div className="scratch-task-bonus-body">
-                      {item.text && <p>{item.text}</p>}
-                      {item.url && (
+                      {hasText && <p>{item.text}</p>}
+                      {hasMedia && (
                         <button type="button" className="scratch-task-tip-image"
                           onClick={() => setModalImage({ url: item.url, title: item.title })}
                           aria-label={`Enlarge ${item.title || 'bonus hint'}`}>
@@ -1007,7 +1020,8 @@ export default function ScratchTask({
                       )}
                     </div>
                   </details>
-                ))}
+                  );
+                })}
               </section>
             )}
             {tipItems.length > 0 && (

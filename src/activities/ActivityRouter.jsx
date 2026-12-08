@@ -20,6 +20,7 @@ import DiagramCanvasTask from "./DiagramCanvasTask";
 import FeedbackRatingTask from './FeedbackRatingTask';
 import SequenceOrderTask from './SequenceOrderTask.jsx';
 import BlockGameTask from '../components/BlockGame/BlockGameTask.jsx';
+import ArtistTask from './ArtistTask.jsx';
 import ScratchTask from './ScratchTask.jsx';
 import MarsBotQuizTask from './MarsBotQuizTask.jsx';
 import SpriteInstructionOrderTask from './SpriteInstructionOrderTask.jsx';
@@ -924,6 +925,13 @@ export default function ActivityRouter(props) {
 
   if (rawMode) {
     return <GenericCapturedTask {...rendererProps} forceReplay />;
+  }
+
+  // Artist has its own drawing engine, not the generic greenhouse fallback.
+  const artistPageId = props.pageInstance?.id || props.pageId || '';
+  if (artistPageId === 'VP2_M2L3_2' && /^(task-1-1|task-[2-5]-21715)$/.test(String(taskId))) {
+    const artistIndex = Number(String(taskId).split('-')[1]) - 1;
+    return <ArtistTask key={taskId} {...rendererProps} taskIndex={artistIndex} task={task} />;
   }
 
   const primaryState = getPrimaryState(task);

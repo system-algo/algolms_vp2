@@ -15,7 +15,7 @@ export default function ScratchDemoPlayer({ project, title, onTaskCompleted, alr
     function onMessage(event) {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === 'SCRATCH_DEMO_RESULT' &&
-          ['M2L1_1_Task_3_Demo.sb3', 'M4L4_3_Task_2_Demo.sb3', 'M4L4_1_Task_6_Demo.sb3'].includes(project) &&
+          ['M2L1_1_Task_3_Demo.sb3', 'M4L4_3_Task_2_Demo.sb3', 'M4L4_1_Task_6_Demo.sb3', 'M5L2_1_Task_4_Demo.sb3'].includes(project) &&
           event.data.project === project && event.data.won === true &&
           !reported.current && !completionRef.current.alreadyCompleted) {
         reported.current = true;
@@ -72,7 +72,7 @@ export default function ScratchDemoPlayer({ project, title, onTaskCompleted, alr
         key={attempt}
         ref={frame}
         title={title}
-        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=10${answerBelowStage ? '&answerBelowStage=true' : ''}`}
+        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=11${answerBelowStage ? '&answerBelowStage=true' : ''}`}
         allow="autoplay"
         style={{ display: 'block', width: '100%', aspectRatio: answerBelowStage ? '480 / 480' : '4 / 3', border: 0 }}
       />

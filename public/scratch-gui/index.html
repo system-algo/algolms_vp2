@@ -665,9 +665,18 @@
         };
         const startHats = runtime.startHats.bind(runtime);
         runtime.startHats = (opcode, fields, ...args) => {
+          const broadcast = opcode === 'event_whenbroadcastreceived'
+            ? String(fields?.BROADCAST_OPTION || '').toLowerCase() : '';
+          // Penguin retries must not erase previously earned level progress.
+          // Its original Inform handler increments Unsolved and downgrades
+          // the level after three failures. Keep retries on the current level.
+          if (active && !finished && projectUrl === 'M4L4_1_Task_6_Demo.sb3' && broadcast === 'inform') {
+            const unsolved = Object.values(runtime.getTargetForStage()?.variables || {})
+              .find(variable => variable.name === 'Unsolved');
+            if (unsolved) unsolved.value = 0;
+          }
           const result = startHats(opcode, fields, ...args);
-          if (active && !finished && opcode === 'event_whenbroadcastreceived' &&
-              String(fields?.BROADCAST_OPTION || '').toLowerCase() === 'win') {
+          if (active && !finished && broadcast === 'win') {
             finished = true;
             active = false;
             // Let the project's own win receiver render its final costume.

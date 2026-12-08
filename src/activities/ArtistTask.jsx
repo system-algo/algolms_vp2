@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import BlockWorkspace from '../components/BlockGame/BlockWorkspace/BlockWorkspace.jsx';
 import { BLOCK_TYPES, createBlockInstance } from '../components/BlockGame/BlockWorkspace/blockDefinitions.js';
-import { ARTIST_LEVELS, ARTIST_FAIL_MESSAGE, artistCommands, applyArtistCommand, artistDrawingMatches } from './artistLevels.js';
+import { ARTIST_LEVELS, ARTIST_FAIL_MESSAGE, artistCommands, applyArtistCommand } from './artistLevels.js';
+import { checkArtistAnswer } from '../lib/supabaseProgress.js';
 import './ArtistTask.css';
 
 const TOOLBOX = ['artist_move', 'artist_turn', { type: BLOCK_TYPES.REPEAT, params: { times: 4 } }];
 const MASCOT = '/vp-assets/excursion/mascot.svg';
+const CHECK_ERROR_MESSAGE = 'Cannot check your answer now. Please try again.';
 
 function TriangleHint() {
   // Hint from the original level 2 popup: exterior angle of the triangle is 120°.
@@ -18,7 +20,7 @@ function TriangleHint() {
   </svg>;
 }
 
-export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTask, completedTaskIds = [] }) {
+export default function ArtistTask({ task, taskIndex, lessonId, pageId, onTaskCompleted, onNextTask, completedTaskIds = [] }) {
   const index = Number(taskIndex) || 0;
   const level = ARTIST_LEVELS[index];
   const initialPen = { x: 0, y: 0, angle: level?.heading ?? 0 };
@@ -28,7 +30,7 @@ export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTas
   const [running, setRunning] = useState(false);
   const [hasRun, setHasRun] = useState(false);
   const [activeBlockId, setActiveBlockId] = useState(null);
-  const [dialog, setDialog] = useState('intro'); // intro | success | fail | empty | null
+  const [dialog, setDialog] = useState('intro'); // intro | success | fail | empty | error | null
   const frame = useRef(null);
   const runToken = useRef(0);
   useEffect(() => () => { runToken.current++; cancelAnimationFrame(frame.current); }, []);
@@ -46,15 +48,20 @@ export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTas
     try { commands = artistCommands(blocks); } catch { setDialog('fail'); return; }
     if (!commands.length) { setDialog('empty'); return; }
     const token = ++runToken.current;
+    // Graded on the server (Supabase) while the pen is animating.
+    const grading = checkArtistAnswer({ lessonId, pageId, taskId: id, blocks })
+      .then((result) => (result.isCorrect === true ? 'success' : 'fail'), () => 'error');
     let current = { ...initialPen }, trail = [], i = 0;
     setDialog(null); setRunning(true); setHasRun(true); setPen(current); setSegments(trail);
     function advance() {
       if (token !== runToken.current) return;
       if (i === commands.length) {
         setRunning(false); setActiveBlockId(null);
-        const correct = artistDrawingMatches(trail, index);
-        setDialog(correct ? 'success' : 'fail');
-        if (correct) onTaskCompleted?.({ taskId: id, activityType: 'artist-task', completed: true, isCorrect: true, score: 1, maxScore: 1, autoTransition: false, alreadyCompleted: completedTaskIds.includes(id) });
+        grading.then((outcome) => {
+          if (token !== runToken.current) return;
+          setDialog(outcome);
+          if (outcome === 'success') onTaskCompleted?.({ taskId: id, activityType: 'artist-task', completed: true, isCorrect: true, score: 1, maxScore: 1, autoTransition: false, alreadyCompleted: completedTaskIds.includes(id) });
+        });
         return;
       }
       const cmd = commands[i++], from = { ...current }, to = applyArtistCommand(current, cmd);
@@ -84,11 +91,12 @@ export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTas
   const dialogText = dialog === 'intro' ? level.title
     : dialog === 'success' ? 'Congratulations! You drew it!'
     : dialog === 'empty' ? 'Add commands to draw the symbol.'
+    : dialog === 'error' ? CHECK_ERROR_MESSAGE
     : ARTIST_FAIL_MESSAGE;
   function closeDialog() {
     const wasSuccess = dialog === 'success';
     setDialog(null);
-    if (dialog === 'fail') reset();
+    if (dialog === 'fail' || dialog === 'error') reset();
     if (wasSuccess) onNextTask?.();
   }
 
@@ -96,7 +104,7 @@ export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTas
     <div className="artist-workspace"><BlockWorkspace blocks={blocks} onChangeBlocks={setBlocks} toolboxBlockTypes={TOOLBOX} compact activeBlockId={activeBlockId} isExecuting={running}/></div>
     <div className="artist-board" style={{ backgroundImage: background ? 'url(' + background + ')' : undefined }}>
       <svg viewBox="-200 -200 400 400" role="img" aria-label="Artist drawing board">
-        {level.target.map((path, k) => <polyline key={k} points={path.map((p) => p.join(',')).join(' ')} fill="none" stroke="#77927b" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" opacity=".75"/>)}
+        {level.guide.map((path, k) => <polyline key={k} points={path.map((p) => p.join(',')).join(' ')} fill="none" stroke="#77927b" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" opacity=".75"/>)}
         {segments.map(([a, b], k) => <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#db2828" strokeWidth="3" strokeLinecap="round"/>)}
         <g transform={'translate(' + pen.x + ' ' + pen.y + ') rotate(' + pen.angle + ')'} fill="#111" stroke="#111">
           <circle r="3"/><path d="M0 0 H14" strokeWidth="2"/><path d="M12 -4 L19 0 L12 4 Z" strokeWidth="0"/>
@@ -115,7 +123,7 @@ export default function ArtistTask({ task, taskIndex, onTaskCompleted, onNextTas
         <img className="artist-mascot" src={MASCOT} alt=""/>
         <p>{dialogText}</p>
         {dialog === 'intro' && level.hintDiagram === 'triangle-120' && <TriangleHint/>}
-        <button type="button" onClick={closeDialog}>{dialog === 'fail' ? 'Try again' : 'Continue'}</button>
+        <button type="button" onClick={closeDialog}>{dialog === 'fail' || dialog === 'error' ? 'Try again' : 'Continue'}</button>
       </div>
     </div>}
   </section>;

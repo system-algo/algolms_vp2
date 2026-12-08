@@ -150,3 +150,24 @@ export async function recordBlockRun({ lessonId, pageId, task, blocks }) {
     return false;
   }
 }
+
+/**
+ * VP2_M2L3_2 Artist: send the student's program to Supabase for grading.
+ * The answer keys live only in Supabase; the RPC grades the program on the
+ * server and records completion in activity_progress when it is correct.
+ * Resolves to { ok, isCorrect }; throws when the answer cannot be checked.
+ */
+export async function checkArtistAnswer({ lessonId, pageId, taskId, blocks }) {
+  const { supabaseUrl, supabaseKey } = getSupabaseCredentials();
+  const { Prefer, ...headers } = supabaseKey ? getSupabaseHeaders(supabaseKey) : {};
+  if (!supabaseUrl || !headers.Authorization) throw new Error('Please sign in to check your drawing.');
+
+  const response = await fetch(`${supabaseUrl.replace(/\/+$/, '')}/rest/v1/rpc/check_vp2_artist_answer`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ p_lesson_id: lessonId, p_page_id: pageId, p_task_id: taskId, p_blocks: blocks }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.ok !== true) throw new Error('Cannot check your answer now.');
+  return result;
+}

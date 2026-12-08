@@ -1,5 +1,8 @@
-// VP2_M2L3_2 "Additional task. Artist" — level data measured from the original
-// learn.alg.academy page (400×400 turtle canvas, pen starts at the centre).
+// VP2_M2L3_2 "Additional task. Artist" — display data for the drawing board
+// (400×400 turtle canvas, pen starts at the centre), measured from the original
+// learn.alg.academy page. `guide` is the faint picture the student copies; it is
+// only drawn, never used for grading. Answers are graded in Supabase by the
+// check_vp2_artist_answer RPC against activity_answer_keys.
 // Coordinates: origin = start point, x to the right, y downwards, heading in
 // degrees clockwise from east (so "turn right" adds, "turn left" subtracts).
 
@@ -11,7 +14,7 @@ export const ARTIST_LEVELS = [
     title: 'What might this symbol mean?',
     heading: 0,
     // big square 100 + small square 50 hanging off its bottom-right corner
-    target: [
+    guide: [
       [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]],
       [[100, 100], [100, 150], [150, 150], [150, 100], [100, 100]],
     ],
@@ -20,12 +23,12 @@ export const ARTIST_LEVELS = [
     title: 'Triangle!',
     heading: 0,
     hintDiagram: 'triangle-120',
-    target: [[[0, 0], [-100, 0], [-50, -H], [0, 0]]],
+    guide: [[[0, 0], [-100, 0], [-50, -H], [0, 0]]],
   },
   {
     title: 'You already learned how to draw one triangle, now draw two!',
     heading: 0,
-    target: [
+    guide: [
       [[0, 0], [100, 0], [50, -H], [0, 0]],
       [[0, 0], [-50, -H], [50, -H]],
     ],
@@ -34,7 +37,7 @@ export const ARTIST_LEVELS = [
     title: 'Well, the meaning of this sign is clear',
     heading: 0,
     // house: square below the start line, roof on top
-    target: [
+    guide: [
       [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]],
       [[0, 0], [50, -H], [100, 0]],
     ],
@@ -43,7 +46,7 @@ export const ARTIST_LEVELS = [
     title: 'A Martian jewel! Draw it. You deserve it!',
     heading: 30,
     // pointy-top hexagon (side 50) with its three long diagonals; start = lower-left vertex
-    target: [
+    guide: [
       [[0, 0], [R, 25], [2 * R, 0], [2 * R, -50], [R, -75], [0, -50], [0, 0]],
       [[R, -75], [R, 25]],
       [[0, 0], [2 * R, -50]],
@@ -53,34 +56,6 @@ export const ARTIST_LEVELS = [
 ];
 
 export const ARTIST_FAIL_MESSAGE = 'The life of a robot artist is full of trial and error (but they can handle it!)';
-
-const segmentsOf = (paths) => paths.flatMap((path) => path.slice(1).map((p, i) => [path[i], p]));
-
-function distanceToSegment(p, [a, b]) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
-  const t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len)) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
-}
-
-// every point of every segment in `a` lies on some segment of `b`
-function covered(a, b, tolerance) {
-  return a.every(([p, q]) => {
-    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2));
-    for (let i = 0; i <= n; i++) {
-      const s = [p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n];
-      if (!b.some((edge) => distanceToSegment(s, edge) < tolerance)) return false;
-    }
-    return true;
-  });
-}
-
-// `drawn` = list of drawn segments [[x,y],[x,y]]. The drawing is correct when it
-// covers the whole target and draws nothing outside it.
-export function artistDrawingMatches(drawn, levelIndex, tolerance = 2) {
-  const target = segmentsOf(ARTIST_LEVELS[levelIndex]?.target || []);
-  const lines = drawn.filter(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.01);
-  return lines.length > 0 && target.length > 0 && covered(target, lines, tolerance) && covered(lines, target, tolerance);
-}
 
 // Flatten the program (blocks attached after "When Start clicked") into atomic commands.
 export function artistCommands(blocks) {
@@ -113,16 +88,4 @@ export function applyArtistCommand(pen, cmd) {
   const d = (cmd.direction === 'backward' || cmd.direction === 'back' ? -1 : 1) * cmd.value;
   const rad = pen.angle * Math.PI / 180;
   return { ...pen, x: pen.x + d * Math.cos(rad), y: pen.y + d * Math.sin(rad) };
-}
-
-// Run a whole program instantly; returns the drawn segments.
-export function artistDraw(blocks, levelIndex) {
-  let pen = { x: 0, y: 0, angle: ARTIST_LEVELS[levelIndex]?.heading ?? 0 };
-  const segments = [];
-  for (const cmd of artistCommands(blocks)) {
-    const next = applyArtistCommand(pen, cmd);
-    if (cmd.type === 'move') segments.push([[pen.x, pen.y], [next.x, next.y]]);
-    pen = next;
-  }
-  return segments;
 }

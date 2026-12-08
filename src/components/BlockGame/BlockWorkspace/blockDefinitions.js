@@ -313,3 +313,9 @@ for (const [type,label,kind] of [['mine','mine','statement'],['set_variable','se
 }
 
 for(const [type,reporter] of Object.entries(REPORTERS))BLOCK_DEFINITIONS[type]={type,kind:'reporter',label:reporter.label,output:reporter.output,color:reporter.color||'#5b80a5',darkColor:'#42617e',params:[]};
+
+ // Artist-specific commands: do not change shared robot command semantics.
+ for (const [type,label,params] of [
+   ['artist_move','move',[{name:'direction',default:'forward',options:['forward','backward'].map(value=>({value,label:value}))},{name:'distance',default:100,options:[25,50,75,100,125,150,200].map(value=>({value,label:String(value)}))}]],
+   ['artist_turn','turn',[{name:'direction',default:'right',options:['right','left'].map(value=>({value,label:value==='right'?'right ↻':'left ↺'}))},{name:'angle',default:90,options:[30,45,60,90,120,135,180].map(value=>({value,label:value+'°'}))}]]
+ ]) BLOCK_DEFINITIONS[type]={type,label,kind:'statement',category:'motion',color:'#5ba58c',darkColor:'#498470',lightColor:'#8cc0af',params:params.map(p=>({...p,type:'select'}))};

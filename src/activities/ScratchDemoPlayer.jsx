@@ -72,7 +72,7 @@ export default function ScratchDemoPlayer({ project, title, onTaskCompleted, alr
         key={attempt}
         ref={frame}
         title={title}
-        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=8${answerBelowStage ? '&answerBelowStage=true' : ''}`}
+        src={`/scratch-gui/index.html?project=${encodeURIComponent(project)}&isPlayerOnly=true&fitStage=true&bridge=9${answerBelowStage ? '&answerBelowStage=true' : ''}`}
         allow="autoplay"
         style={{ display: 'block', width: '100%', aspectRatio: answerBelowStage ? '480 / 480' : '4 / 3', border: 0 }}
       />

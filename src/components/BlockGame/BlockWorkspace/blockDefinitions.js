@@ -316,6 +316,6 @@ for(const [type,reporter] of Object.entries(REPORTERS))BLOCK_DEFINITIONS[type]={
 
  // Artist-specific commands: do not change shared robot command semantics.
  for (const [type,label,params] of [
-   ['artist_move','move',[{name:'direction',default:'forward',options:['forward','backward'].map(value=>({value,label:value}))},{name:'distance',default:100,options:[25,50,75,100,125,150,200].map(value=>({value,label:String(value)}))}]],
-   ['artist_turn','turn',[{name:'direction',default:'right',options:['right','left'].map(value=>({value,label:value==='right'?'right ↻':'left ↺'}))},{name:'angle',default:90,options:[30,45,60,90,120,135,180].map(value=>({value,label:value+'°'}))}]]
+   ['artist_move','move',[{name:'direction',default:'forward',options:[{value:'forward',label:'forward'},{value:'backward',label:'back'}]},{name:'distance',default:100,options:[20,35,50,70,100,150].map(value=>({value,label:String(value)}))}]],
+   ['artist_turn','turn',[{name:'direction',default:'right',options:['right','left'].map(value=>({value,label:value==='right'?'right ↻':'left ↺'}))},{name:'angle',default:90,options:[1,30,45,60,72,90,120,144].map(value=>({value,label:value+'°'}))}]]
  ]) BLOCK_DEFINITIONS[type]={type,label,kind:'statement',category:'motion',color:'#5ba58c',darkColor:'#498470',lightColor:'#8cc0af',params:params.map(p=>({...p,type:'select'}))};

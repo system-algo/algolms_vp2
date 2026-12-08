@@ -3,7 +3,7 @@
   "id": "VP2_M2L3_2",
   "title": "Turns and degrees - Part 2",
   "type": "generic-captured-page",
-  "taskCount": 5,
+  "taskCount": 6,
   "tasks": [
     {
       "id": "task-1-1",
@@ -758,6 +758,33 @@
             }
           ],
           "screenshot": "/courses/VP2/M2-Control-Structures/pages/VP2_M2L3_2/workspace/images/level_05_task_21715_actual_5_static_image_01_img.svg"
+        }
+      ]
+    },
+    {
+      "id": "task-6-rating",
+      "taskId": "task-6-rating",
+      "position": 6,
+      "level_position": 6,
+      "levelPosition": 6,
+      "title": "Did you like the task?",
+      "level_type": "rating",
+      "selectedType": "feedback-rating-task",
+      "activityType": "feedback-rating-task",
+      "question": "Did you like the task?",
+      "label": "😊",
+      "feedbackRatingTask": {
+        "question": "Did you like the task?"
+      },
+      "states": [
+        {
+          "id": "task-6-rating-state-1",
+          "stateId": "task-6-rating-state-1",
+          "position": 1,
+          "type": "feedback-rating-task",
+          "selectedType": "feedback-rating-task",
+          "level_type": "rating",
+          "title": "Did you like the task?"
         }
       ]
     }

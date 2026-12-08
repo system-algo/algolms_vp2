@@ -1,0 +1,15 @@
+.artist-task{display:grid;grid-template-columns:minmax(0,60fr) minmax(0,40fr);height:calc(100dvh - 155px);min-height:430px;color:#17202b;background:white;overflow:hidden}
+.artist-workspace{min-width:0;min-height:0;overflow:hidden}
+.artist-workspace .block-toolbox{background:#e1e1e1;width:23%;min-width:190px;box-shadow:none;border:0}
+.artist-workspace .toolbox-header{display:none}
+.artist-workspace .block-workspace{background:white;padding:24px 20px 70px}
+.artist-workspace .workspace-block-canvas{min-width:0}
+.artist-workspace .workspace-stats{border:0;background:transparent;font-weight:400;box-shadow:none}
+.artist-board{position:relative;min-width:0;background-color:#d2edc6;background-position:center;background-size:cover;overflow:hidden}
+.artist-board>svg{width:100%;height:100%;display:block}
+.artist-controls{position:absolute;bottom:0;left:0;right:0;background:#142b2980;color:white;text-align:center;padding:45px 12px 18px;min-height:75px}
+.artist-play{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:#62a744;color:white;border:0;border-radius:50%;width:78px;height:78px;font-size:32px;cursor:pointer}
+.artist-reset{position:absolute;right:12px;bottom:12px;background:#fff;color:#263b32;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.artist-hint{position:absolute;top:6%;left:20%;right:20%;padding:24px;background:white;border-radius:8px;text-align:center;font-size:17px;line-height:1.5;box-shadow:0 2px 8px #0001}
+.artist-hint button{position:absolute;right:6px;top:4px;border:0;background:transparent;color:#777;font-size:24px;cursor:pointer}
+@media(max-width:850px){.artist-task{grid-template-columns:1fr;height:auto;overflow:visible}.artist-workspace{height:420px}.artist-board{height:480px}.artist-workspace .block-toolbox{min-width:160px}}

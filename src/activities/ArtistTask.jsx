@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import BlockWorkspace from '../components/BlockGame/BlockWorkspace/BlockWorkspace.jsx';
 import { BLOCK_TYPES } from '../components/BlockGame/BlockWorkspace/blockDefinitions.js';
+import './ArtistTask.css';
 
 
 const TITLES = ['What might this symbol mean?', 'Triangle!', 'You already learned how to draw one triangle, now draw two!', 'Well, the meaning of this sign is clear', 'A Martian jewel! Draw it. You deserve it!'];

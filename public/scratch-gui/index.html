@@ -725,7 +725,13 @@
             if (unsolved) unsolved.value = 0;
           }
           const result = startHats(opcode, fields, ...args);
-          if (active && !finished && broadcast === 'win') {
+          const coordinateWin = projectUrl === 'M2L1_2_Task_1_Demo.sb3' &&
+            broadcast === 'trainer_results' &&
+            Number(Object.values(runtime.getTargetForStage()?.variables || {})
+              .find(variable => variable.name === 'Points')?.value) >= 12000 &&
+            Number(Object.values(runtime.getTargetForStage()?.variables || {})
+              .find(variable => variable.name === 'Difficulty')?.value) > 12;
+          if (active && !finished && (broadcast === 'win' || coordinateWin)) {
             finished = true;
             active = false;
             // Let the project's own win receiver render its final costume.
@@ -797,7 +803,7 @@
               bindDemoVM(vm);
               if (projectUrl === 'M2L1_2_Task_2_Demo.sb3') configureDiamondChallenge(vm);
               if (projectUrl === 'M4L4_1_Task_6_Demo.sb3') configurePenguinLayouts(vm);
-              if (['M4L4_3_Task_2_Demo.sb3', 'M4L4_1_Task_6_Demo.sb3', 'M5L2_1_Task_4_Demo.sb3'].includes(projectUrl)) configureWinBroadcastChallenge(vm);
+              if (['M4L4_3_Task_2_Demo.sb3', 'M4L4_1_Task_6_Demo.sb3', 'M5L2_1_Task_4_Demo.sb3', 'M2L1_2_Task_1_Demo.sb3'].includes(projectUrl)) configureWinBroadcastChallenge(vm);
                if (projectUrl === 'M2L1_1_Task_3_Demo.sb3') configureCometChallenge(vm);
               configureScratchToolbox();
               // Never signal readiness before the SB3 has completed loading.

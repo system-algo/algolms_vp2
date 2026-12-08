@@ -4,6 +4,70 @@
   padding: 16px 20px 24px;
   box-sizing: border-box;
   overflow-x: hidden;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Unified Task Typography Across All Activity Types */
+.lms-frame h1,
+.lms-frame .mcq-question-title,
+.lms-frame .fill-blank-title,
+.lms-frame .matching-rule-header h1,
+.lms-frame .sequence-order-side-content h1,
+.lms-frame .idea-list-title-row h1,
+.lms-frame .category-dragdrop-title,
+.lms-frame .lsu-main h1 {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+.lms-frame h2,
+.lms-frame .mcq-side-title,
+.lms-frame .category-dragdrop-part-title {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+.lms-frame .mcq-question-prompt,
+.lms-frame .fill-blank-question,
+.lms-frame .matching-rule-header p,
+.lms-frame .sequence-order-side-content p,
+.lms-frame .category-dragdrop-helper,
+.lms-frame .idea-list-header p {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.55 !important;
+}
+
+.lms-frame .lsu-main p {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.6 !important;
+}
+
+.lms-frame .mcq-side-description,
+.lms-frame .mcq-question-html {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.6 !important;
+}
+
+.lms-frame .fill-blank-text {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+}
+
+/* Match the PTSY1 fill-in-the-blank badge without changing code fonts. */
+.lms-frame .fill-blank-info {
+  font-family: inherit;
 }
 
 /*

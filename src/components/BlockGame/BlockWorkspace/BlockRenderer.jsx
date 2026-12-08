@@ -93,6 +93,11 @@ export default function BlockRenderer({
       );
     }
 
+    if (['artist_move','artist_turn'].includes(block.type)) return <span style={{display:'inline-flex',alignItems:'center',gap:5}}><span>{def.label}</span>{def.params.map((param,i)=>{
+      const value=block.params?.[param.name]??param.default;
+      return <React.Fragment key={param.name}>{i===1&&block.type==='artist_move'&&<span>by</span>}<span className="block-dropdown-pill" style={{position:'relative',background:'#b9dfd0',color:'#244d40'}}><span>{param.options.find(o=>String(o.value)===String(value))?.label??value} ▾</span><select aria-label={param.name} className="block-select-input" value={value} disabled={isExecuting||isGhost} onChange={e=>handleSelectChange(param.name,typeof param.default==='number'?Number(e.target.value):e.target.value)}>{param.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></span></React.Fragment>;
+    })}</span>;
+
     if (block.type === BLOCK_TYPES.REPEAT) {
       const times = block.params?.times ?? 2;
       const paramDef = def.params[0];

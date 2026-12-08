@@ -686,7 +686,9 @@
           }
           return result;
         };
-        vm.on('PROJECT_RUN_STOP', () => { active = false; });
+        // Interactive Scratch puzzles become idle between mouse clicks.
+        // PROJECT_RUN_STOP is not a user cancellation in that situation.
+        window.__algoCancelWinBroadcast = () => { active = false; };
         vm.on('PROJECT_STOP_ALL', () => { active = false; });
       }
 
@@ -1085,6 +1087,7 @@
             if (!window.__algoDemoLoaded || !demoVm) return;
             if (e.data.type === 'SCRATCH_DEMO_STOP') {
               window.__algoCancelComet?.();
+              window.__algoCancelWinBroadcast?.();
                if (typeof demoVm.stopAll === 'function') demoVm.stopAll();
             } else {
               if (typeof demoVm.greenFlag === 'function') demoVm.greenFlag();

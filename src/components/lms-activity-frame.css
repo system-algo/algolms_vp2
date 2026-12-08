@@ -272,3 +272,27 @@
     min-width: 220px;
   }
 }
+
+/* Shared feedback typography (layout remains course-specific). */
+.lms-frame .lms-activity-feedback,
+.lms-frame .activity-feedback-banner,
+.lms-frame .mcq-feedback-content {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.lms-frame .lms-activity-feedback-content strong,
+.lms-frame .activity-feedback-banner-content strong,
+.lms-frame .mcq-feedback-content strong {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+}
+
+.lms-frame .lms-activity-feedback-content p,
+.lms-frame .activity-feedback-banner-content p,
+.lms-frame .mcq-feedback-content p {
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}

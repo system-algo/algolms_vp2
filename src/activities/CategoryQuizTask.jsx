@@ -1,3 +1,4 @@
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { submitQuizAttempt } from '../lib/quizGradingApi';
@@ -281,6 +282,7 @@ export default function CategoryQuizTask({
   const poolItems = config.items.filter((item) => !placement[item.id] || placement[item.id] === POOL);
 
   return (
+    <LmsActivityFrame assessment onCheck={handleAnswer} onReset={handleReset} isCheckDisabled={!allPlaced || isLocked} isCheckLoading={isSubmitting} isResetDisabled={isSubmitting || (!hasPlaced && !status)}>
     <div className="icq-stage">
       {onPrevTask && (
         <button type="button" className="icq-nav-arrow icq-nav-prev" onClick={onPrevTask} aria-label="Previous Task">
@@ -306,24 +308,7 @@ export default function CategoryQuizTask({
             ) : null}
           </article>
 
-          <div className="icq-actions">
-            <button
-              type="button"
-              className="icq-btn icq-btn-reset"
-              onClick={handleReset}
-              disabled={isSubmitting || (!hasPlaced && !status)}
-              aria-label="Reset"
-              title="Reset"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12a9 9 0 1 0 3-6.7" />
-                <polyline points="3 3 3 9 9 9" />
-              </svg>
-            </button>
-            <button type="button" className="icq-btn icq-btn-answer" onClick={handleAnswer} disabled={!allPlaced || isLocked || isSubmitting}>
-              {isSubmitting ? 'CHECKING...' : 'ANSWER'}
-            </button>
-          </div>
+          
         </div>
 
         {isMatch ? (
@@ -383,5 +368,6 @@ export default function CategoryQuizTask({
         </button>
       )}
     </div>
+    </LmsActivityFrame>
   );
 }

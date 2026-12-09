@@ -690,7 +690,7 @@ export default function SequenceOrderTask({
   }
 
   return (
-    <LmsActivityFrame
+    <LmsActivityFrame assessment
       title={config.title || fallbackConfig.title}
       onPrevTask={onPrevTask}
       onNextTask={onNextTask}

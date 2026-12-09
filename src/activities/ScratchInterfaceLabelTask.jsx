@@ -1,3 +1,4 @@
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress.js';
@@ -486,6 +487,7 @@ export default function ScratchInterfaceLabelTask(props) {
   };
 
   return (
+    <LmsActivityFrame assessment onCheck={submitAttempt} onReset={handleReset} isCheckDisabled={!isAllFilled || submissionStatus === 'correct'} isCheckLoading={isSubmitting} isResetDisabled={isSubmitting}>
     <div className="scratch-label-page">
       <div className="scratch-label-container">
         {/* Main Floating White Card */}
@@ -606,94 +608,12 @@ export default function ScratchInterfaceLabelTask(props) {
             </div>
           )}
 
-          <div className="scratch-label-actions">
-            <button
-              type="button"
-              className="scratch-label-reset-btn"
-              onClick={handleReset}
-              disabled={isSubmitting}
-              title="Reset labels"
-              aria-label="Reset labels"
-            >
-              <svg
-                className={`scratch-label-reset-icon ${isResetSpinning ? 'spin' : ''}`}
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#1e1b4b"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-            </button>
+          
 
-            <button
-              type="button"
-              className={`scratch-label-answer-btn ${
-                submissionStatus === 'correct'
-                  ? 'next'
-                  : isAllFilled
-                  ? 'active'
-                  : 'disabled'
-              }`}
-              onClick={handleAnswerOrNext}
-              disabled={(!isAllFilled && submissionStatus !== 'correct') || isSubmitting}
-            >
-              {isSubmitting
-                ? 'Checking...'
-                : submissionStatus === 'correct'
-                ? isLastTask
-                  ? 'Finish'
-                  : 'Next'
-                : 'CHECK'}
-            </button>
-          </div>
-
-          {/* Floating Right Tab Buttons Matching Algorithmics LMS Shell */}
-          <div className="scratch-label-side-tabs">
-            <button
-              type="button"
-              className={`scratch-label-tab-btn check ${submissionStatus === 'correct' ? 'checked' : isAllFilled ? 'ready' : ''}`}
-              onClick={handleAnswerOrNext}
-              disabled={(!isAllFilled && submissionStatus !== 'correct') || isSubmitting}
-              title={submissionStatus === 'correct' ? 'Completed' : 'Check solution'}
-              aria-label="Check solution"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className="scratch-label-tab-btn reload"
-              onClick={handleReset}
-              disabled={isSubmitting}
-              title="Reset task"
-              aria-label="Reset task"
-            >
-              <svg
-                className={isResetSpinning ? 'spin' : ''}
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-            </button>
-          </div>
+          
         </div>
       </div>
     </div>
+    </LmsActivityFrame>
   );
 }

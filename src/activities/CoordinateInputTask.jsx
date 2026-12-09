@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress';
 import './CoordinateInputTask.css';
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 
 function getBackendUrl() {
   return String(
@@ -227,70 +228,8 @@ export default function CoordinateInputTask({
   };
 
   return (
-    <div className="coord-input-stage">
-      {onPrevTask && (
-        <button
-          className="coord-nav-arrow coord-nav-prev"
-          onClick={onPrevTask}
-          aria-label="Previous Task"
-        >
-          ‹
-        </button>
-      )}
-
-      <div className="coord-card-container">
-        <div className="coord-card">
-          <div className="coord-header">
-            <div className={`coord-title ${status === 'correct' ? 'is-correct' : ''}`}>
-              {status === 'correct' ? null : (
-                <span>Part 1. Coordinates</span>
-              )}
-            </div>
-
-            
-          </div>
-
-          {/* Floating actions on the right of the card */}
-          <div className="coord-floating-actions">
-            <button
-              className="coord-action-btn coord-btn-check"
-              onClick={handleCheck}
-              title="Check Answer"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#7a3eed"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </button>
-            <button
-              className="coord-action-btn coord-btn-reset"
-              onClick={handleReset}
-              title="Reset"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#7a3eed"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-              </svg>
-            </button>
-          </div>
-
-          <div className="coord-body">
+    <LmsActivityFrame assessment onCheck={handleCheck} onReset={handleReset}>
+      <div className="coord-body">
             <div className="coord-grid-col">
               <img
                 src="/courses/VP2/M2-Control-Structures/pages/VP2_M2L1_4/images/coordinate_grid.png"
@@ -332,18 +271,6 @@ export default function CoordinateInputTask({
               ))}
             </div>
           </div>
-        </div>
-      </div>
-
-      {onNextTask && (
-        <button
-          className="coord-nav-arrow coord-nav-next"
-          onClick={onNextTask}
-          aria-label="Next Task"
-        >
-          ›
-        </button>
-      )}
-    </div>
+    </LmsActivityFrame>
   );
 }

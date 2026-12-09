@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
@@ -147,7 +148,7 @@ export default function ImageChoiceQuizTask({
 
     const urlParams = new URLSearchParams(window.location.search);
     const courseId = urlParams.get('course') || task?.courseId || 'VP2';
-    const lessonId = urlParams.get('lesson') || task?.lessonId || '';
+    const lessonId = readLessonParam(urlParams) || task?.lessonId || '';
     const pageId = urlParams.get('page') || task?.pageId || '';
     const payload = {
       sessionId: getSessionId(),

@@ -523,7 +523,7 @@ export default function McqCheckboxTask({
   const feedbackIcon = getFeedbackIcon(backendResult, isSubmitting);
 
   return (
-    <LmsActivityFrame
+    <LmsActivityFrame assessment
       title={data.title}
       onPrevTask={onPrevTask}
       onNextTask={onNextTask}

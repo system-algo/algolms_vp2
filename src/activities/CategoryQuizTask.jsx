@@ -255,7 +255,7 @@ export default function CategoryQuizTask({
         'cq-card',
         item.image ? 'has-image' : 'is-text',
         pickedId === item.id ? 'is-picked' : '',
-        checked[item.id] || '',
+        status === 'correct' ? 'is-correct' : '',
       ]
         .filter(Boolean)
         .join(' ')}

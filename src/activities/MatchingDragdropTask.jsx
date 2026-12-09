@@ -580,7 +580,7 @@ export default function MatchingDragdropTask({
   }
 
   return (
-    <LmsActivityFrame
+    <LmsActivityFrame assessment
       title={data.title || data.prompt}
       onPrevTask={onPrevTask}
       onNextTask={onNextTask}

@@ -1,3 +1,4 @@
+import { readLessonParam } from './moduleUrlAliases.js';
 const NOISE_TEXT = new Set([
   'part',
   'attempt',
@@ -16,7 +17,7 @@ function getCurrentRouteKey() {
   try {
     const params = new URLSearchParams(window.location.search);
     const courseId = params.get('course') || 'catalog';
-    const lessonId = params.get('lesson') || 'course-home';
+    const lessonId = readLessonParam(params) || 'course-home';
 
     return `${courseId}:${lessonId}`;
   } catch {

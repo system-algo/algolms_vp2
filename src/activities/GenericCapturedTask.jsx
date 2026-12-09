@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import './GenericCapturedTask.css';
 import StateReplay from '../components/StateReplay.jsx';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import {
@@ -59,6 +60,7 @@ export default function GenericCapturedTask(props) {
     onPrevTask,
     onNextTask,
     onTaskCompleted,
+    completedTaskIds = [],
   } = props;
 
   const [canMarkViewed, setCanMarkViewed] =
@@ -207,6 +209,35 @@ export default function GenericCapturedTask(props) {
     'Activity';
 
   const bodyLines = lines.slice(1);
+
+  const isInstructionCard = /^task description\s*$/i.test(title.trim()) && images.length === 0;
+  const instructionLines = bodyLines.length ? bodyLines : [task?.instruction || task?.bodyText || ''].filter(Boolean);
+  const alreadyViewed = completedTaskIds.includes(task?.id) || completedTaskIds.includes(task?.taskId);
+  if (isInstructionCard) {
+    const advance = () => {
+      if (!canMarkViewed) return;
+      if (alreadyViewed || isViewed) {
+        onNextTask?.();
+        return;
+      }
+      setIsViewed(true);
+      onTaskCompleted?.({
+        completionType: 'viewed',
+        feedback: 'Static content reviewed.',
+        autoTransition: true,
+        metadata: { stateId: state?.id || state?.stateId || null },
+      });
+    };
+    return (
+      <section className="vp-instruction-stage">
+        <article className="vp-instruction-card" aria-label="Project instructions">
+          {instructionLines.map((line, index) => <p key={index}>{line}</p>)}
+        </article>
+        <button type="button" className="vp-instruction-next" disabled={!canMarkViewed} onClick={advance}>Next</button>
+      </section>
+    );
+  }
+
 
   return (
     <LmsActivityFrame

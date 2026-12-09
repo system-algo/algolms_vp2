@@ -1,3 +1,4 @@
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress.js';
@@ -632,6 +633,7 @@ export default function MarsBotQuizTask(props) {
   const isVerticalLayout = questionData.layout === 'vertical' || !questionData.options.some((o) => o.scriptImage);
 
   return (
+    <LmsActivityFrame assessment onCheck={() => submitTaskAttempt(selectedOptionIds)} onReset={handleReset} isCheckDisabled={!selectedOptionIds.length || submissionStatus === 'correct'} isCheckLoading={isSubmitting} isResetDisabled={isSubmitting}>
     <div className="marsbot-quiz-page">
       <div className="marsbot-quiz-container">
         {/* Left Card: Question Banner, Prompt & Actions */}
@@ -677,51 +679,7 @@ export default function MarsBotQuizTask(props) {
             })()}
           </div>
 
-          <div className="marsbot-action-bar">
-            <button
-              type="button"
-              className="marsbot-reset-btn"
-              onClick={handleReset}
-              disabled={isSubmitting}
-              title="Reset choice"
-              aria-label="Reset choice"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#4a156f"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className={`marsbot-answer-btn ${
-                submissionStatus === 'correct'
-                  ? 'next'
-                  : selectedOptionIds.length > 0
-                  ? 'active'
-                  : 'disabled'
-              }`}
-              onClick={handleAnswerOrNext}
-              disabled={(selectedOptionIds.length === 0 && submissionStatus !== 'correct') || isSubmitting}
-            >
-              {isSubmitting
-                ? 'Checking...'
-                : submissionStatus === 'correct'
-                ? isLastTask
-                  ? 'Finish'
-                  : 'Next'
-                : 'Answer'}
-            </button>
-          </div>
+          
         </div>
 
         {/* Right Cards: Either 2x2 Option Grid or Vertical Stack of Checkboxes */}
@@ -797,5 +755,6 @@ export default function MarsBotQuizTask(props) {
         </div>
       </div>
     </div>
+    </LmsActivityFrame>
   );
 }

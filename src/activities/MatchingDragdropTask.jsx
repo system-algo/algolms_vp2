@@ -593,10 +593,7 @@ export default function MatchingDragdropTask({
       <article className="matching-rule-task">
         <div className="matching-rule-card">
           <header className="matching-rule-header">
-            <h1>
-              <span className="matching-rule-info">i</span>
-              {data.title}
-            </h1>
+            {String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim() && <h1><span className="matching-rule-info">i</span>{String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim()}</h1>}
 
             <p>{data.prompt}</p>
 

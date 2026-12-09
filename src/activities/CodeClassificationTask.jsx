@@ -429,7 +429,6 @@ export default function CodeClassificationTask({
         <section className="code-classification-board">
           <div className="classification-header">
             <span className="part-dot">ⓘ</span>
-            <strong>Part 1.</strong>
             <span>{data.prompt}</span>
           </div>
 

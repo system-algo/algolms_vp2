@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import { useEffect, useMemo, useState } from 'react';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import {
@@ -18,7 +19,7 @@ function getRouteContext() {
 
   return {
     courseId: params.get('course') || '',
-    lessonId: params.get('lesson') || '',
+    lessonId: readLessonParam(params) || '',
     pageId: params.get('page') || '',
   };
 }

@@ -326,7 +326,7 @@ export default function BlanksQuizTask({
                       key={partIndex}
                       type="text"
                       inputMode="numeric"
-                      className={`bq-input ${checked[part.blank] || ''}`}
+                      className={`bq-input ${status === 'correct' ? 'is-correct' : ''}`}
                       value={values[part.blank] ?? ''}
                       size={Math.max(1, String(values[part.blank] ?? '').length)}
                       onChange={(event) => handleChange(part.blank, event.target.value)}

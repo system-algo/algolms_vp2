@@ -539,7 +539,7 @@ export default function McqCheckboxTask({
         <article className="mcq-card">
           <header className="mcq-question-header">
             <div>
-              <span className="mcq-attempt-badge">{data.attempt}</span>
+              
               <h1 className="mcq-question-title">{data.title}</h1>
             </div>
 

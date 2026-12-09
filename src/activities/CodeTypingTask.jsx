@@ -759,7 +759,6 @@ export default function CodeTypingTask({
         <div className="code-task-main">
           <div className="code-task-header">
             <div>
-              <div className="code-task-part">ⓘ Part 1.</div>
               <h1>{data.prompt}</h1>
             </div>
           </div>

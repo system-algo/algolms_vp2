@@ -303,3 +303,53 @@
 .lms-frame--assessment .lms-frame__content > * {max-width:100%;box-sizing:border-box;}
 @media(max-width:1200px){.lms-frame--assessment{padding:28px 18px 24px}.lms-frame--assessment .lms-frame__inner{width:calc(100vw - 140px)}}
 @media(max-width:900px){.lms-frame--assessment{padding:22px 14px 20px}.lms-frame--assessment .lms-frame__inner{width:calc(100vw - 28px)}.lms-frame--assessment .lms-frame__card,.lms-frame--assessment .lms-frame__content{min-height:520px}.lms-frame--assessment .lms-frame__content{padding:18px 62px 18px 18px}.lms-frame--assessment .lms-frame__floating-actions{right:8px}}
+
+/* Keep compact coordinate assessments centered and comfortably sized.
+   Reserve the action gutter inside the available parent, not the viewport. */
+.lms-frame--assessment .lms-frame__inner {
+  width: min(1440px, 100%);
+  max-width: calc(100% - 120px);
+  margin-inline: auto;
+}
+.lms-frame--assessment .lms-frame__card {position: relative; box-sizing: border-box;}
+.lms-frame--assessment .lms-frame__content:has(> .coord-body),
+.lms-frame--assessment .lms-frame__content:has(> .coord-drag-body) {
+  display:flex; align-items:center; justify-content:center;
+}
+.lms-frame--assessment .coord-body,
+.lms-frame--assessment .coord-drag-body {
+  width:100%; max-width:1050px; margin-inline:auto;
+  justify-content:center; gap:clamp(24px,5vw,72px);
+}
+.lms-frame--assessment .coord-grid-col {flex:0 1 460px; min-width:0;}
+.lms-frame--assessment .coord-grid-img {width:100%; max-width:460px; height:auto;}
+.lms-frame--assessment .coord-drag-grid-col {flex:0 1 460px; width:100%; max-width:460px; min-width:0;}
+.lms-frame--assessment .coord-inputs-col,
+.lms-frame--assessment .coord-drag-items-col {flex:0 1 auto; padding:0; gap:24px; min-width:0;}
+.lms-frame--assessment .coord-field {width:54px;height:40px;font-size:18px;}
+.lms-frame--assessment .coord-pill {padding:10px 18px;}
+.lms-frame--assessment .coord-drag-pill {max-width:none;min-width:190px;}
+.lms-frame--assessment .coord-item-icon,
+.lms-frame--assessment .coord-drag-slot {width:58px;height:58px;}
+.lms-frame--assessment .coord-item-icon img {max-width:54px;max-height:54px;}
+.lms-frame--assessment .coord-drag-tray-item,
+.lms-frame--assessment .coord-drag-placed-item {width:48px;height:48px;}
+.lms-frame--assessment .coord-drag-tray-item img {max-width:46px;max-height:46px;}
+@media(max-width:1050px){
+ .lms-frame--assessment .lms-frame__inner {max-width:100%;}
+ .lms-frame--assessment .lms-frame__floating-actions {right:8px;}
+ .lms-frame--assessment .lms-frame__content {padding-right:62px;}
+}
+@media(max-width:800px){
+ .lms-frame--assessment .coord-body,.lms-frame--assessment .coord-drag-body {flex-direction:column;gap:24px;}
+ .lms-frame--assessment .coord-grid-col,.lms-frame--assessment .coord-drag-grid-col {flex:0 0 auto;width:min(100%,340px);}
+ .lms-frame--assessment .coord-inputs-col,.lms-frame--assessment .coord-drag-items-col {width:auto;max-width:100%;align-items:center;}
+}
+@media(max-width:480px){
+ .lms-frame--assessment .coord-row,.lms-frame--assessment .coord-drag-row {gap:6px;}
+ .lms-frame--assessment .coord-pill,.lms-frame--assessment .coord-drag-pill {padding:6px;gap:4px;min-width:0;}
+ .lms-frame--assessment .coord-field {width:36px;height:34px;font-size:15px;}
+ .lms-frame--assessment .coord-item-icon,.lms-frame--assessment .coord-drag-slot {width:34px;height:34px;}
+ .lms-frame--assessment .coord-item-icon img {max-width:32px;max-height:32px;}
+ .lms-frame--assessment .coord-semicolon {margin:0;}
+}

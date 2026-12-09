@@ -2,6 +2,7 @@ import './lms-activity-frame.css';
 
 export default function LmsActivityFrame({
   children,
+  assessment = false,
   title,
   status,
   onNextTask,
@@ -19,7 +20,7 @@ export default function LmsActivityFrame({
   const hasBack = typeof onBack === 'function';
 
   return (
-    <main className="lms-frame">
+    <main className={assessment ? "lms-frame lms-frame--assessment" : "lms-frame"}>
       <div className="lms-frame__inner">
         <section
           className="lms-frame__card"

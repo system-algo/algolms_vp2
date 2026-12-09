@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { loadLocalTaskState, saveLocalTaskState } from '../lib/taskExtractors.js';
 
@@ -155,7 +156,7 @@ function getUrlScope() {
 
   return [
     params.get('course') || '',
-    params.get('lesson') || '',
+    readLessonParam(params) || '',
     params.get('page') || '',
   ].filter(Boolean).join(':') || 'page';
 }

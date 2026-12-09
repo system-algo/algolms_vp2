@@ -1,3 +1,4 @@
+import { readLessonParam } from './moduleUrlAliases.js';
 const API_BASE_URL = String(
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
@@ -117,7 +118,7 @@ export function getActivityRouteContext(fallback = {}) {
       fallback.courseId ||
       '',
     lessonId:
-      params.get('lesson') ||
+      readLessonParam(params) ||
       fallback.lessonId ||
       '',
     pageId:

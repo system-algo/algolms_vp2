@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { runPythonCode } from '../lib/pythonRuntime.js';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
@@ -649,7 +650,7 @@ function getRuntimeIds(pageInstance, task, state) {
     const params = new URLSearchParams(window.location.search);
 
     courseId = params.get('course') || params.get('courseId') || '';
-    lessonId = params.get('lesson') || params.get('lessonId') || '';
+    lessonId = readLessonParam(params) || params.get('lessonId') || '';
     pageId = params.get('page') || params.get('pageId') || '';
   } catch {
     // Ignore and use fallback below.

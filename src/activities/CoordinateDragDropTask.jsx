@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import React, { useState, useEffect } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress';
@@ -266,7 +267,7 @@ export default function CoordinateDragDropTask({
     // Send attempt to backend
     const urlParams = new URLSearchParams(window.location.search);
     const courseId = urlParams.get('course') || task?.courseId || 'VP2';
-    const lessonId = urlParams.get('lesson') || task?.lessonId || 'M2-Control-Structures';
+    const lessonId = readLessonParam(urlParams) || task?.lessonId || 'M2-Control-Structures';
     const pageId = urlParams.get('page') || task?.pageId || 'VP2_M2L1_4';
 
     const payload = {

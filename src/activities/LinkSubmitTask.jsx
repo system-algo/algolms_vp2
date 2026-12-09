@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import React, { useEffect, useMemo, useState } from 'react';
 
 const DEFAULT_CONFIG = {
@@ -42,7 +43,7 @@ function getCurrentRouteKey() {
   try {
     const params = new URLSearchParams(window.location.search);
     const courseId = params.get('course') || 'catalog';
-    const lessonId = params.get('lesson') || 'course-home';
+    const lessonId = readLessonParam(params) || 'course-home';
     const pageId = params.get('page') || 'page';
 
     return `${courseId}:${lessonId}:${pageId}`;

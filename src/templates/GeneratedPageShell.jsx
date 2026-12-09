@@ -1,3 +1,4 @@
+import { publicLessonId } from '../lib/moduleUrlAliases.js';
 import { getManifestTasks, loadActivityManifest } from '../lib/activityManifest.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TopNavigation from '../components/TopNavigation.jsx';
@@ -206,7 +207,7 @@ export default function GeneratedPageShell({
     try {
       const currentUrl = new URL(window.location.href);
       if (courseId) currentUrl.searchParams.set('course', courseId);
-      if (lessonId) currentUrl.searchParams.set('lesson', lessonId);
+      if (lessonId) currentUrl.searchParams.set('lesson', publicLessonId(lessonId, courseId));
       if (pageId) currentUrl.searchParams.set('page', pageId);
       currentUrl.searchParams.set('task', String(newIndex + 1));
       window.history.replaceState({}, '', `${currentUrl.pathname}${currentUrl.search}`);
@@ -225,7 +226,7 @@ export default function GeneratedPageShell({
         currentUrl.searchParams.set('course', courseId);
         changed = true;
       }
-      if (lessonId && currentUrl.searchParams.get('lesson') !== lessonId) {
+      if (lessonId && currentUrl.searchParams.get('lesson') !== publicLessonId(lessonId, courseId)) {
         currentUrl.searchParams.set('lesson', lessonId);
         changed = true;
       }

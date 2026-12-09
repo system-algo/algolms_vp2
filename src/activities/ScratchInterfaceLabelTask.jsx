@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
@@ -375,7 +376,7 @@ export default function ScratchInterfaceLabelTask(props) {
 
     const urlParams = new URLSearchParams(window.location.search);
     const courseId = urlParams.get('course') || 'VP2';
-    const lessonId = urlParams.get('lesson') || 'M1-Visual-Programming-Basics';
+    const lessonId = readLessonParam(urlParams) || 'M1-Visual-Programming-Basics';
     const pageId = urlParams.get('page') || 'VP2_M1L1_4';
 
     let allCorrect = true;

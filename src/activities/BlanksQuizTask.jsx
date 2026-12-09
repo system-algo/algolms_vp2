@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import { submitQuizAttempt } from '../lib/quizGradingApi';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -186,7 +187,7 @@ export default function BlanksQuizTask({
           sessionId: getSessionId(),
           userId: getUserId(),
           courseId: params.get('course') || task?.courseId || 'VP2',
-          lessonId: params.get('lesson') || task?.lessonId || '',
+          lessonId: readLessonParam(params) || task?.lessonId || '',
           pageId: params.get('page') || task?.pageId || '',
           taskId,
           activityType: 'fill-blank-task',
@@ -222,7 +223,7 @@ export default function BlanksQuizTask({
 
     const urlParams = new URLSearchParams(window.location.search);
     const courseId = urlParams.get('course') || task?.courseId || 'VP2';
-    const lessonId = urlParams.get('lesson') || task?.lessonId || '';
+    const lessonId = readLessonParam(urlParams) || task?.lessonId || '';
     const pageId = urlParams.get('page') || task?.pageId || '';
 
     const payload = {

@@ -851,9 +851,19 @@ export default function App() {
     const status = lessonAccess.route === route ? lessonAccess.status : 'checking';
     if (status === 'checking') {
       return (
-        <main style={{ padding: 36, fontFamily: 'Nunito, Arial, sans-serif', textAlign: 'center' }}>
-          <h2>Verifying lesson access...</h2>
-        </main>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100vh',
+          fontFamily: 'Nunito, Arial, sans-serif',
+          background: '#faf8ff',
+          color: '#7c22d4',
+        }}>
+          <h2>Checking lesson access...</h2>
+          <p>Please wait a moment.</p>
+        </div>
       );
     }
     if (status !== 'allowed') {

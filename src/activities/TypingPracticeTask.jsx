@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import { submitQuizAttempt } from '../lib/quizGradingApi.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
@@ -25,7 +26,7 @@ function getRouteContext() {
 
   return {
     courseId: params.get('course') || '',
-    lessonId: params.get('lesson') || '',
+    lessonId: readLessonParam(params) || '',
     pageId: params.get('page') || '',
   };
 }

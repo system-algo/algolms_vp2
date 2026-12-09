@@ -1,3 +1,4 @@
+import { readLessonParam, internalLessonId } from './lib/moduleUrlAliases.js';
 import { getMainPlatformUrl } from './lib/authConfig';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import Dashboard from './pages/Dashboard.jsx';
@@ -67,7 +68,7 @@ function getRouteFromUrl() {
     }
   }
 
-  const lessonFromUrl = params.get('lesson');
+  const lessonFromUrl = readLessonParam(params);
   const pageFromUrl = params.get('page');
   const hasCourseParam = params.has('course');
 
@@ -88,7 +89,7 @@ function getRouteFromUrl() {
     if (pageId) sessionStorage.setItem('lms_active_page', pageId);
     else sessionStorage.removeItem('lms_active_page');
   } else {
-    lessonId = lessonFromUrl ?? (sessionStorage.getItem('lms_active_lesson') || '');
+    lessonId = internalLessonId(lessonFromUrl ?? (sessionStorage.getItem('lms_active_lesson') || ''), courseId);
     pageId = pageFromUrl ?? (sessionStorage.getItem('lms_active_page') || '');
   }
 

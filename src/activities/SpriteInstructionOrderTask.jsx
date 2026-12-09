@@ -1,3 +1,4 @@
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress.js';
@@ -410,6 +411,7 @@ export default function SpriteInstructionOrderTask(props) {
   };
 
   return (
+    <LmsActivityFrame assessment onCheck={submitAttempt} onReset={handleReset} isCheckDisabled={!isAllFilled || submissionStatus === 'correct'} isCheckLoading={isSubmitting} isResetDisabled={isSubmitting}>
     <div className="sprite-instruction-page">
       <div className="sprite-instruction-container">
         {/* Left Panel: Prompt and Action Buttons */}
@@ -431,52 +433,7 @@ export default function SpriteInstructionOrderTask(props) {
             )}
           </div>
 
-          <div className="sprite-instruction-actions">
-            <button
-              type="button"
-              className="sprite-instruction-reset-btn"
-              onClick={handleReset}
-              disabled={isSubmitting}
-              title="Reset order"
-              aria-label="Reset order"
-            >
-              <svg
-                className={`sprite-instruction-reset-icon ${isResetSpinning ? 'spin' : ''}`}
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#1e1b4b"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className={`sprite-instruction-answer-btn ${
-                submissionStatus === 'correct'
-                  ? 'next'
-                  : isAllFilled
-                  ? 'active'
-                  : 'disabled'
-              }`}
-              onClick={handleAnswerOrNext}
-              disabled={(!isAllFilled && submissionStatus !== 'correct') || isSubmitting}
-            >
-              {isSubmitting
-                ? 'Checking...'
-                : submissionStatus === 'correct'
-                ? isLastTask
-                  ? 'Finish'
-                  : 'Next'
-                : 'ANSWER'}
-            </button>
-          </div>
+          
         </div>
 
         {/* Right Panel: Top 3 Sequence Columns & Bottom Card Bank */}
@@ -559,5 +516,6 @@ export default function SpriteInstructionOrderTask(props) {
         </div>
       </div>
     </div>
+    </LmsActivityFrame>
   );
 }

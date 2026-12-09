@@ -80,7 +80,6 @@ export default function CoordinateInputTask({
 
   const [fieldStatuses, setFieldStatuses] = useState({});
   const [status, setStatus] = useState('');
-  const [attemptCount, setAttemptCount] = useState(1);
 
   // Restore if previously completed
   useEffect(() => {
@@ -224,7 +223,6 @@ export default function CoordinateInputTask({
       });
     } else {
       setStatus('wrong');
-      setAttemptCount((prev) => Math.min(2, prev + 1));
     }
   };
 
@@ -244,32 +242,12 @@ export default function CoordinateInputTask({
         <div className="coord-card">
           <div className="coord-header">
             <div className={`coord-title ${status === 'correct' ? 'is-correct' : ''}`}>
-              {status === 'correct' ? (
-                <>
-                  <span className="coord-check-badge">
-                    <svg
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Part 1. My correct solution</span>
-                </>
-              ) : (
+              {status === 'correct' ? null : (
                 <span>Part 1. Coordinates</span>
               )}
             </div>
 
-            <div className="coord-attempt">
-              Attempt: {attemptCount}/2
-            </div>
+            
           </div>
 
           {/* Floating actions on the right of the card */}

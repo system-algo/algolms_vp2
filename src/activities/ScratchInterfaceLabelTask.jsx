@@ -500,7 +500,7 @@ export default function ScratchInterfaceLabelTask(props) {
               ) : (
                 <div className="scratch-label-prompt-badge">
                   <span className="scratch-label-info-icon">i</span>
-                  <span className="scratch-label-prompt-text">Part 1. Label the Scratch interface</span>
+                  <span className="scratch-label-prompt-text">Label the Scratch interface</span>
                 </div>
               )}
             </div>

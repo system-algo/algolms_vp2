@@ -540,7 +540,7 @@ export default function McqCheckboxTask({
           <header className="mcq-question-header">
             <div>
               
-              <h1 className="mcq-question-title">{data.title}</h1>
+              {String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim() && <h1 className="mcq-question-title">{String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim()}</h1>}
             </div>
 
             <span className="mcq-selection-rule">

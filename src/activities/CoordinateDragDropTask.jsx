@@ -110,7 +110,6 @@ export default function CoordinateDragDropTask({
   // dotPlacements maps dotId -> itemId
   const [dotPlacements, setDotPlacements] = useState({});
   const [status, setStatus] = useState('');
-  const [attemptCount, setAttemptCount] = useState(1);
   const [selectedItem, setSelectedItem] = useState(null);
   const [draggedItem, setDraggedItem] = useState(null); // { itemId, sourceDotId }
   const [hoveredDotId, setHoveredDotId] = useState(null);
@@ -330,7 +329,6 @@ export default function CoordinateDragDropTask({
       });
     } else {
       setStatus('wrong');
-      setAttemptCount((prev) => Math.min(2, prev + 1));
     }
   };
 
@@ -351,25 +349,7 @@ export default function CoordinateDragDropTask({
           {/* Header */}
           <div className="coord-drag-header">
             <div className={`coord-drag-title ${status === 'correct' ? 'is-correct' : ''}`}>
-              {status === 'correct' ? (
-                <>
-                  <span className="coord-drag-check-badge">
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Part 1. My correct solution</span>
-                </>
-              ) : (
+              {status === 'correct' ? null : (
                 <>
                   <span className="coord-drag-info-badge">i</span>
                   <span>Part 1.</span>
@@ -377,9 +357,7 @@ export default function CoordinateDragDropTask({
               )}
             </div>
 
-            <div className="coord-drag-attempt">
-              Attempt: {attemptCount}/2
-            </div>
+            
           </div>
 
           {/* Floating Action Buttons */}

@@ -951,7 +951,7 @@ export default function MatchingConnectTask({
     data.leftItems.every((leftItem) => assignments[leftItem.id] === leftItem.correctRightId);
 
   return (
-    <LmsActivityFrame
+    <LmsActivityFrame assessment
       title={data.title || data.prompt}
       onPrevTask={onPrevTask}
       onNextTask={onNextTask}

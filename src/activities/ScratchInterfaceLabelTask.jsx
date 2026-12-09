@@ -157,7 +157,6 @@ export default function ScratchInterfaceLabelTask(props) {
   const [selectedLabelId, setSelectedLabelId] = useState(null);
   const [submissionStatus, setSubmissionStatus] = useState(null); // 'correct' | 'incorrect' | null
   const [feedbackText, setFeedbackText] = useState('');
-  const [attemptCount, setAttemptCount] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResetSpinning, setIsResetSpinning] = useState(false);
 
@@ -457,7 +456,6 @@ export default function ScratchInterfaceLabelTask(props) {
       playLmsSound(LMS_SOUND_TYPES.WRONG);
       setSubmissionStatus('incorrect');
       setFeedbackText('Some labels are not in the correct place. Review the red highlighted slots and try again!');
-      setAttemptCount((prev) => prev + 1);
     }
 
     setIsSubmitting(false);
@@ -496,13 +494,7 @@ export default function ScratchInterfaceLabelTask(props) {
           <div className="scratch-label-header">
             <div className="scratch-label-title-group">
               {submissionStatus === 'correct' ? (
-                <div className="scratch-label-solution-badge">
-                  <svg className="scratch-label-check-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="11" fill="#16a34a" />
-                    <path d="M7 12.5l3.5 3.5 6.5-7" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span className="scratch-label-solution-text">Part 1. My correct solution</span>
-                </div>
+                null
               ) : (
                 <div className="scratch-label-prompt-badge">
                   <span className="scratch-label-info-icon">i</span>
@@ -511,9 +503,7 @@ export default function ScratchInterfaceLabelTask(props) {
               )}
             </div>
 
-            <div className="scratch-label-attempt-badge">
-              Attempt: {attemptCount}/2
-            </div>
+            
           </div>
 
           {/* Card Body: Left Diagram & Right Pool */}

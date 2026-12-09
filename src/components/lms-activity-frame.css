@@ -115,7 +115,7 @@
 .lms-fab {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 2px solid transparent;
   display: flex;
   align-items: center;
@@ -123,7 +123,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  background: white;
+  background: #ffffff;
 }
 
 .lms-fab svg {
@@ -143,8 +143,7 @@
 }
 
 .lms-fab--check:not(:disabled):hover {
-  background: #10b981;
-  color: white;
+  background: #f0fdf4;
   transform: translateY(-2px);
 }
 
@@ -154,8 +153,7 @@
 }
 
 .lms-fab--reset:not(:disabled):hover {
-  background: #8b5cf6;
-  color: white;
+  background: #f5f3ff;
   transform: translateY(-2px);
 }
 
@@ -296,3 +294,12 @@
   line-height: 1.4 !important;
   font-weight: 600 !important;
 }
+
+/* PTSY1 frame geometry only for standard assessment activities; preserve IDE/game layout. */
+.lms-frame--assessment {padding:34px 24px 90px;}
+.lms-frame--assessment .lms-frame__inner {width:min(1440px,calc(100vw - 170px));max-width:1440px;}
+.lms-frame--assessment .lms-frame__card {min-height:620px;border-radius:18px;background:#f5f5f6;box-shadow:0 10px 28px rgba(18,24,40,.12);}
+.lms-frame--assessment .lms-frame__content {min-height:620px;padding:24px 28px;}
+.lms-frame--assessment .lms-frame__content > * {max-width:100%;box-sizing:border-box;}
+@media(max-width:1200px){.lms-frame--assessment{padding:28px 18px 24px}.lms-frame--assessment .lms-frame__inner{width:calc(100vw - 140px)}}
+@media(max-width:900px){.lms-frame--assessment{padding:22px 14px 20px}.lms-frame--assessment .lms-frame__inner{width:calc(100vw - 28px)}.lms-frame--assessment .lms-frame__card,.lms-frame--assessment .lms-frame__content{min-height:520px}.lms-frame--assessment .lms-frame__content{padding:18px 62px 18px 18px}.lms-frame--assessment .lms-frame__floating-actions{right:8px}}

@@ -1,3 +1,4 @@
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import './FillBlankTask.css';
 
@@ -615,6 +616,7 @@ export default function FillBlankTask({
   );
 
   return (
+    <LmsActivityFrame assessment onCheck={data.segments.length ? checkAnswer : undefined} onReset={data.segments.length ? resetAnswers : undefined} isCheckLoading={checking} isResetDisabled={checking}>
     <div className={`fill-blank-stage ${hasSample ? 'fill-blank-stage-with-sample' : ''}`}>
       <button className="fill-blank-side fill-blank-side-left" onClick={onPrevTask}>
         ‹
@@ -690,25 +692,7 @@ export default function FillBlankTask({
             </div>
           )}
 
-          {data.segments.length > 0 && (
-            <div className="fill-blank-actions">
-              <button
-                className="fill-blank-reset"
-                onClick={resetAnswers}
-                disabled={checking}
-              >
-                Reset
-              </button>
-
-              <button
-                className="fill-blank-check"
-                onClick={checkAnswer}
-                disabled={checking}
-              >
-                {checking ? 'Checking...' : 'Check'}
-              </button>
-            </div>
-          )}
+          
         </section>
       </div>
 
@@ -716,5 +700,6 @@ export default function FillBlankTask({
         ›
       </button>
     </div>
+    </LmsActivityFrame>
   );
 }

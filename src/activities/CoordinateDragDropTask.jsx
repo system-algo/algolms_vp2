@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
 import { saveTaskCompletionToSupabase } from '../lib/supabaseProgress';
 import './CoordinateDragDropTask.css';
+import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 
 function getBackendUrl() {
   return String(
@@ -333,75 +334,8 @@ export default function CoordinateDragDropTask({
   };
 
   return (
-    <div className="coord-drag-stage">
-      {onPrevTask && (
-        <button
-          className="coord-drag-nav-arrow coord-drag-nav-prev"
-          onClick={onPrevTask}
-          aria-label="Previous Task"
-        >
-          ‹
-        </button>
-      )}
-
-      <div className="coord-drag-card-container">
-        <div className="coord-drag-card">
-          {/* Header */}
-          <div className="coord-drag-header">
-            <div className={`coord-drag-title ${status === 'correct' ? 'is-correct' : ''}`}>
-              {status === 'correct' ? null : (
-                <>
-                  <span className="coord-drag-info-badge">i</span>
-                  <span>Part 1.</span>
-                </>
-              )}
-            </div>
-
-            
-          </div>
-
-          {/* Floating Action Buttons */}
-          <div className="coord-drag-floating-actions">
-            <button
-              className="coord-drag-action-btn coord-drag-btn-check"
-              onClick={handleCheck}
-              title="Check Answer"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#7a3eed"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </button>
-            <button
-              className="coord-drag-action-btn coord-drag-btn-reset"
-              onClick={handleReset}
-              title="Reset"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#7a3eed"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Body */}
-          <div className="coord-drag-body">
+    <LmsActivityFrame assessment onCheck={handleCheck} onReset={handleReset}>
+      <div className="coord-drag-body">
             {/* Left: Coordinate Grid with Drop Dots */}
             <div className="coord-drag-grid-col">
               <img
@@ -488,18 +422,6 @@ export default function CoordinateDragDropTask({
               })}
             </div>
           </div>
-        </div>
-      </div>
-
-      {onNextTask && (
-        <button
-          className="coord-drag-nav-arrow coord-drag-nav-next"
-          onClick={onNextTask}
-          aria-label="Next Task"
-        >
-          ›
-        </button>
-      )}
-    </div>
+    </LmsActivityFrame>
   );
 }

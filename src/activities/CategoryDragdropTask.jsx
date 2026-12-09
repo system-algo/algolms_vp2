@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import '../components/lms-activity-frame.css';
 
@@ -336,7 +337,7 @@ function getRouteContext() {
 
   return {
     courseId: params.get('course') || '',
-    lessonId: params.get('lesson') || '',
+    lessonId: readLessonParam(params) || '',
     pageId: params.get('page') || '',
   };
 }

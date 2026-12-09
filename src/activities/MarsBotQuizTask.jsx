@@ -1,3 +1,4 @@
+import { readLessonParam } from '../lib/moduleUrlAliases.js';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { playLmsSound, LMS_SOUND_TYPES } from '../utils/lmsSounds';
@@ -510,7 +511,7 @@ export default function MarsBotQuizTask(props) {
 
     const urlParams = new URLSearchParams(window.location.search);
     const courseId = urlParams.get('course') || 'VP2';
-    const lessonId = urlParams.get('lesson') || 'M1-Visual-Programming-Basics';
+    const lessonId = readLessonParam(urlParams) || 'M1-Visual-Programming-Basics';
     const pageId = urlParams.get('page') || task?.pageId || 'VP2_M1L2_4';
 
     const payload = {

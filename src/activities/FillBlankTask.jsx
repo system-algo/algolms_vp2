@@ -632,7 +632,7 @@ export default function FillBlankTask({
               <span>{data.title}</span>
             </div>
 
-            <div className="fill-blank-attempt">{data.attempt}</div>
+            
           </div>
 
           {data.question && (

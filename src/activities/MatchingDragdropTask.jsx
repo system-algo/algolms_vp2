@@ -633,8 +633,8 @@ export default function MatchingDragdropTask({
 
                 let resultClass = '';
 
-                if (result === true) resultClass = 'is-correct';
-                if (result === false) resultClass = 'is-wrong';
+                if (solved && result === true) resultClass = 'is-correct';
+                
 
                 return (
                   <div

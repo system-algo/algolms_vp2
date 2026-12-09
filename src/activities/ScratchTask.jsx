@@ -579,42 +579,33 @@ export default function ScratchTask({
                     onClick={async () => {
                       setOpenFileMenu(false);
                       const win = iframeRef.current?.contentWindow;
-                      const title = projectTitle || taskTitle || task?.title || 'project';
-
-                      // 1. Direct download via Scratch VM in top-level window
+                      setSaveError('');
                       try {
-                        const vm = win?.vm || win?.__scratchProjectLoader?.props?.vm;
-                        if (vm && typeof vm.saveProjectSb3 === 'function') {
+                        if (!win) throw new Error('Scratch editor is not ready');
+                        const title = win.document.getElementById('algo-stage-title-input')?.value?.trim()
+                          || derivedProjectTitle || taskTitle || 'project';
+                        const vm = win.vm || win.__scratchProjectLoader?.props?.vm;
+                        if (typeof vm?.saveProjectSb3 === 'function') {
                           const blob = await vm.saveProjectSb3();
-                          const filename = title.endsWith('.sb3') ? title : `${title}.sb3`;
+                          if (!blob || !blob.size) throw new Error('Empty project export');
+                          const safeTitle = String(title).replace(/[\\/:*?"<>|]/g, '_');
+                          const filename = /\.sb3$/i.test(safeTitle) ? safeTitle : safeTitle + '.sb3';
                           const blobUrl = URL.createObjectURL(blob);
                           const link = document.createElement('a');
                           link.href = blobUrl;
                           link.download = filename;
                           document.body.appendChild(link);
                           link.click();
-                          setTimeout(() => {
-                            document.body.removeChild(link);
-                            URL.revokeObjectURL(blobUrl);
-                          }, 1000);
+                          link.remove();
+                          setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
                           return;
                         }
+                        if (typeof win.saveProjectToComputer === 'function' && await win.saveProjectToComputer(title)) return;
+                        throw new Error('Scratch project export unavailable');
                       } catch (err) {
-                        console.warn('[ScratchTask] Direct save from VM failed, trying fallback:', err);
+                        console.error('[ScratchTask] Project download failed:', err);
+                        setSaveError('Could not download the project. Please try again.');
                       }
-
-                      // 2. Call helper on iframe window
-                      try {
-                        if (win?.saveProjectToComputer) {
-                          win.saveProjectToComputer(title);
-                          return;
-                        }
-                      } catch (err) {
-                        console.warn('[ScratchTask] Call to win.saveProjectToComputer failed:', err);
-                      }
-
-                      // 3. Fallback: postMessage to iframe
-                      win?.postMessage({ type: 'SAVE_TO_COMPUTER', title }, '*');
                     }}
                   >
                     Save to your computer

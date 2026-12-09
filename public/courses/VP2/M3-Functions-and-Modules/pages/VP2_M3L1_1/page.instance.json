@@ -3,7 +3,7 @@
   "id": "VP2_M3L1_1",
   "title": "Sorting cargo",
   "type": "block-game-task",
-  "taskCount": 12,
+  "taskCount": 11,
   "tasks": [
     {
       "id": "VP2_M3L1_1_1",
@@ -174,27 +174,6 @@
       ]
     },
     {
-      "id": "VP2_M3L1_1_9",
-      "taskId": "VP2_M3L1_1_9",
-      "position": 9,
-      "level_position": 9,
-      "levelPosition": 9,
-      "title": "Sorting cargo - 9",
-      "instruction": "Bonus tasks",
-      "activityType": "block_game",
-      "level_type": "block_game",
-      "selectedType": "block_game",
-      "states": [
-        {
-          "id": "VP2_M3L1_1_9_state_1",
-          "stateId": "VP2_M3L1_1_9_state_1",
-          "position": 1,
-          "type": "block_game",
-          "selectedType": "block_game"
-        }
-      ]
-    },
-    {
       "id": "VP2_M3L1_1_10",
       "taskId": "VP2_M3L1_1_10",
       "position": 10,
@@ -222,7 +201,7 @@
       "level_position": 11,
       "levelPosition": 11,
       "title": "Sorting cargo - 11",
-      "instruction": "These boxes are like a Kinder Joy egg \u2014 you never know what you'll get inside!",
+      "instruction": "These boxes are like a Kinder Joy egg — you never know what you'll get inside!",
       "activityType": "block_game",
       "level_type": "block_game",
       "selectedType": "block_game",
@@ -265,5 +244,28 @@
     "showNextButton": true
   },
   "level_type": "block_game",
-  "activityType": "block_game"
+  "activityType": "block_game",
+  "hiddenTasks": [
+    {
+      "id": "VP2_M3L1_1_9",
+      "taskId": "VP2_M3L1_1_9",
+      "position": 9,
+      "level_position": 9,
+      "levelPosition": 9,
+      "title": "Sorting cargo - 9",
+      "instruction": "Bonus tasks",
+      "activityType": "block_game",
+      "level_type": "block_game",
+      "selectedType": "block_game",
+      "states": [
+        {
+          "id": "VP2_M3L1_1_9_state_1",
+          "stateId": "VP2_M3L1_1_9_state_1",
+          "position": 1,
+          "type": "block_game",
+          "selectedType": "block_game"
+        }
+      ]
+    }
+  ]
 }

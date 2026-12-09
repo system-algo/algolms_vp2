@@ -628,14 +628,7 @@ export default function FillBlankTask({
         )}
 
         <section className={`fill-blank-card ${hasSample ? 'fill-blank-card-with-sample' : ''}`}>
-          <div className="fill-blank-header">
-            <div className="fill-blank-title">
-              <span className="fill-blank-info">i</span>
-              <span>{data.title}</span>
-            </div>
-
-            
-          </div>
+          {String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim() && <div className="fill-blank-header"><div className="fill-blank-title"><span className="fill-blank-info">i</span><span>{String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim()}</span></div></div>}
 
           {data.question && (
             <h2 className="fill-blank-question">{data.question}</h2>

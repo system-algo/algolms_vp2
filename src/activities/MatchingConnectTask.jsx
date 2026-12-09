@@ -963,10 +963,7 @@ export default function MatchingConnectTask({
       <article className="matching-connect-task">
         <div className="matching-connect-card">
           <header className="matching-connect-header">
-            <h1>
-              <span className="matching-connect-info">i</span>
-              {data.title}
-            </h1>
+            {String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim() && <h1><span className="matching-connect-info">i</span>{String(data.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim()}</h1>}
 
             <p>{data.prompt}</p>
 

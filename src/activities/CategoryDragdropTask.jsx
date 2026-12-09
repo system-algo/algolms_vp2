@@ -615,8 +615,7 @@ export default function CategoryDragdropTask(props) {
     ? inlineData
     : manualData || inlineData || {};
 
-  const title = data?.title || manualTitle || task?.title || 'Part 1.';
-  const partTitle = data?.partTitle || 'Part 1.';
+  const title = String(data?.title || manualTitle || task?.title || '').replace(/^\s*Part\s+\d+\s*[.:–-]?\s*/i, '').trim();
   const helperText = data?.helperText || task?.helperText || '';
   const attempt = data?.attempt || 'Attempt: 1/2';
 
@@ -860,10 +859,7 @@ export default function CategoryDragdropTask(props) {
 
         {!items.length || !categories.length ? (
           <div className="category-dragdrop-missing">
-            <div className="category-dragdrop-part-row">
-              <span className="category-dragdrop-info-icon">i</span>
-              <span className="category-dragdrop-part-title">{partTitle}</span>
-            </div>
+            
 
             Missing category-dragdrop data. Check that this task has
             categoryDragdrop.items and categoryDragdrop.categories in the manual
@@ -872,10 +868,7 @@ export default function CategoryDragdropTask(props) {
         ) : (
           <>
             <div className="category-dragdrop-header">
-              <div className="category-dragdrop-part-row">
-                <span className="category-dragdrop-info-icon">i</span>
-                <span className="category-dragdrop-part-title">{partTitle}</span>
-              </div>
+              
 
               {title && <div className="category-dragdrop-title">{title}</div>}
 

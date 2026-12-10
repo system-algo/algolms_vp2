@@ -1,4 +1,4 @@
-import { readLessonParam, internalLessonId } from './lib/moduleUrlAliases.js';
+import { readLessonParam, internalLessonId, publicLessonId } from './lib/moduleUrlAliases.js';
 import { getMainPlatformUrl } from './lib/authConfig';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import Dashboard from './pages/Dashboard.jsx';
@@ -623,7 +623,7 @@ export default function App() {
 
     if (!nextLessonId) return;
 
-    const nextUrl = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(nextLessonId)}`;
+    const nextUrl = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(publicLessonId(nextLessonId, courseId))}`;
 
     window.history.pushState({}, '', nextUrl);
     setLessonId(nextLessonId);
@@ -695,7 +695,7 @@ export default function App() {
       sessionStorage.setItem('lms_source_tab', sourceTab);
     } catch {}
 
-    const nextUrl = `/?course=${encodeURIComponent(resolvedCourseId)}&lesson=${encodeURIComponent(moduleId)}&page=${encodeURIComponent(nextPageId)}&task=1${sourceTab ? `&sourceTab=${encodeURIComponent(sourceTab)}` : ''}`;
+    const nextUrl = `/?course=${encodeURIComponent(resolvedCourseId)}&lesson=${encodeURIComponent(publicLessonId(moduleId, resolvedCourseId))}&page=${encodeURIComponent(nextPageId)}&task=1${sourceTab ? `&sourceTab=${encodeURIComponent(sourceTab)}` : ''}`;
     window.history.pushState({}, '', nextUrl);
     setCourseId(resolvedCourseId);
     setLessonId(moduleId);
@@ -813,7 +813,7 @@ export default function App() {
         courseId={courseId}
         onBack={isTeacherOrAdmin ? backToTeacherDashboard : () => {
           if (h5pActivity?.moduleId) {
-            const nextUrl = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(h5pActivity.moduleId)}`;
+            const nextUrl = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(publicLessonId(h5pActivity.moduleId, courseId))}`;
             window.history.pushState({}, '', nextUrl);
             setLessonId(h5pActivity.moduleId);
             setH5pActivity(null);

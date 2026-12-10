@@ -10,12 +10,12 @@ const aliases = Object.freeze({
 });
 export function internalLessonId(value, courseId = 'VP2') {
   if (courseId !== 'VP2' || value == null) return value;
-  return Object.keys(aliases).find(key => aliases[key] === value) || value;
+  return Object.keys(aliases).find(key => aliases[key] === value || key.split('-')[0] === value) || value;
 }
 export function publicLessonId(value, courseId = 'VP2') {
   if (courseId !== 'VP2' || value == null) return value;
   const key = internalLessonId(value, courseId);
-  return Object.prototype.hasOwnProperty.call(aliases, key) ? aliases[key] : key;
+  return Object.prototype.hasOwnProperty.call(aliases, key) ? key.split('-')[0] : key;
 }
 export function readLessonParam(params) {
   return internalLessonId(params.get('lesson'), params.get('course') || 'VP2');

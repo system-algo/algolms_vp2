@@ -5,7 +5,7 @@
   "type": "block-game-task",
   "level_type": "block_game",
   "activityType": "block_game",
-  "taskCount": 12,
+  "taskCount": 11,
   "metadata": {
     "courseId": "VP2",
     "moduleId": "M1-Visual-Programming-Basics",
@@ -139,7 +139,7 @@
       "level_type": "block_game",
       "selectedType": "block_game",
       "levelId": "mars_level_6",
-      "instruction": "We have a new command \u2014 a loop! You can put other commands inside it so that they repeat! Don't forget to choose the number of steps you want.",
+      "instruction": "We have a new command — a loop! You can put other commands inside it so that they repeat! Don't forget to choose the number of steps you want.",
       "states": [
         {
           "id": "VP2_M1L1_1_6_state_1",
@@ -148,29 +148,6 @@
           "type": "block_game",
           "selectedType": "block_game",
           "levelId": "mars_level_6"
-        }
-      ]
-    },
-    {
-      "id": "VP2_M1L1_1_7",
-      "taskId": "VP2_M1L1_1_7",
-      "position": 7,
-      "level_position": 7,
-      "levelPosition": 7,
-      "title": "Excursion - Feedback",
-      "activityType": "block_game",
-      "level_type": "block_game",
-      "selectedType": "block_game",
-      "levelId": "mars_level_7",
-      "instruction": "Thanks! We love having cool lessons!",
-      "states": [
-        {
-          "id": "VP2_M1L1_1_7_state_1",
-          "stateId": "VP2_M1L1_1_7_state_1",
-          "position": 1,
-          "type": "block_game",
-          "selectedType": "block_game",
-          "levelId": "mars_level_7"
         }
       ]
     },
@@ -286,6 +263,31 @@
           "type": "block_game",
           "selectedType": "block_game",
           "levelId": "mars_level_12"
+        }
+      ]
+    }
+  ],
+  "hiddenTasks": [
+    {
+      "id": "VP2_M1L1_1_7",
+      "taskId": "VP2_M1L1_1_7",
+      "position": 7,
+      "level_position": 7,
+      "levelPosition": 7,
+      "title": "Excursion - Feedback",
+      "activityType": "block_game",
+      "level_type": "block_game",
+      "selectedType": "block_game",
+      "levelId": "mars_level_7",
+      "instruction": "Thanks! We love having cool lessons!",
+      "states": [
+        {
+          "id": "VP2_M1L1_1_7_state_1",
+          "stateId": "VP2_M1L1_1_7_state_1",
+          "position": 1,
+          "type": "block_game",
+          "selectedType": "block_game",
+          "levelId": "mars_level_7"
         }
       ]
     }

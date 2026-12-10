@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import './GenericCapturedTask.css';
+import ViewingTaskNavigation from './ViewingTaskNavigation.jsx';
 import StateReplay from '../components/StateReplay.jsx';
 import LmsActivityFrame from '../components/LmsActivityFrame.jsx';
 import {
@@ -61,6 +62,8 @@ export default function GenericCapturedTask(props) {
     onNextTask,
     onTaskCompleted,
     completedTaskIds = [],
+    taskIndex,
+    tasks,
   } = props;
 
   const [canMarkViewed, setCanMarkViewed] =
@@ -230,10 +233,10 @@ export default function GenericCapturedTask(props) {
     };
     return (
       <section className="vp-instruction-stage">
+        <ViewingTaskNavigation taskIndex={taskIndex} tasks={tasks} onPrevTask={onPrevTask} onNextTask={advance} nextDisabled={!canMarkViewed} showNextAtEnd />
         <article className="vp-instruction-card" aria-label="Project instructions">
           {instructionLines.map((line, index) => <p key={index}>{line}</p>)}
         </article>
-        <button type="button" className="vp-instruction-next" disabled={!canMarkViewed} onClick={advance}>Next</button>
       </section>
     );
   }

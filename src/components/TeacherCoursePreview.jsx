@@ -1,3 +1,4 @@
+import { publicLessonId } from '../lib/moduleUrlAliases.js';
 import React, { useState, useEffect, useMemo } from 'react';
 import customNames from '../config/mapping.json';
 import '../pages/Dashboard.css'; // Reuse Dashboard CSS classes
@@ -202,7 +203,7 @@ export default function TeacherCoursePreview({ courseId, onOpenPage, onClose }) 
       onOpenPage(moduleId, pageId, courseId, 'preview');
       return;
     }
-    window.location.href = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(moduleId)}&page=${encodeURIComponent(pageId)}&sourceTab=preview`;
+    window.location.href = `/?course=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(publicLessonId(moduleId, courseId))}&page=${encodeURIComponent(pageId)}&sourceTab=preview`;
   };
 
   const handleLaunchFirstPageOfLesson = (lesson) => {

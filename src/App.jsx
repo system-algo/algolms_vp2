@@ -1,4 +1,4 @@
-import { readLessonParam, internalLessonId, publicLessonId } from './lib/moduleUrlAliases.js';
+import { internalLessonId, publicLessonId } from './lib/moduleUrlAliases.js';
 import { getMainPlatformUrl } from './lib/authConfig';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import Dashboard from './pages/Dashboard.jsx';
@@ -56,6 +56,10 @@ installTabIsolatedLmsStorage();
   } catch {}
 })();
 
+function normalizeVpCourseId(value) {
+  return String(value || '').trim().toUpperCase() === 'VP' ? 'VP2' : value;
+}
+
 function getRouteFromUrl() {
   const params = new URLSearchParams(window.location.search);
   let courseId = params.get('course') || '';
@@ -68,14 +72,15 @@ function getRouteFromUrl() {
     }
   }
 
-  const lessonFromUrl = readLessonParam(params);
+  courseId = normalizeVpCourseId(courseId);
+  const lessonFromUrl = internalLessonId(params.get('lesson'), courseId || 'VP2');
   const pageFromUrl = params.get('page');
   const hasCourseParam = params.has('course');
 
   if (courseId) {
     sessionStorage.setItem('lms_active_course', courseId);
   } else if (!hasCourseParam) {
-    courseId = sessionStorage.getItem('lms_active_course') || 'VP2';
+    courseId = normalizeVpCourseId(sessionStorage.getItem('lms_active_course')) || 'VP2';
   }
 
   let lessonId = '';
@@ -607,6 +612,7 @@ export default function App() {
   }, []);
 
   function openCourse(nextCourseId) {
+    nextCourseId = normalizeVpCourseId(nextCourseId);
     const nextUrl = `/?course=${encodeURIComponent(nextCourseId)}`;
 
     window.history.pushState({}, '', nextUrl);
@@ -686,7 +692,7 @@ export default function App() {
   }
 
   function openPageFromDashboard(moduleId, nextPageId, overrideCourseId, sourceTab = 'classes') {
-    const resolvedCourseId = overrideCourseId || courseId || getRouteFromUrl().courseId || 'VP2';
+    const resolvedCourseId = normalizeVpCourseId(overrideCourseId || courseId || getRouteFromUrl().courseId || 'VP2');
     sessionStorage.setItem('lms_active_course', resolvedCourseId);
     sessionStorage.setItem('lms_active_lesson', moduleId);
     sessionStorage.setItem('lms_active_page', nextPageId);

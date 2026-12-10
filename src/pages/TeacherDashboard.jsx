@@ -1,3 +1,4 @@
+import { publicLessonId } from '../lib/moduleUrlAliases.js';
 import { resolveModuleTaskCounts } from '../lib/activityManifest.js';
 import { isCurrentProgressRecord } from '../lib/vp2RemovedFinishTasks.js';
 import { getMainPlatformSignOutUrl } from '../lib/authConfig';
@@ -1185,7 +1186,7 @@ export default function TeacherDashboard({
       return;
     }
 
-    const nextUrl = `/?course=${encodeURIComponent(selectedCourseId)}&lesson=${encodeURIComponent(selectedModuleId)}&page=${encodeURIComponent(targetPage.id)}&sourceTab=classes`;
+    const nextUrl = `/?course=${encodeURIComponent(selectedCourseId)}&lesson=${encodeURIComponent(publicLessonId(selectedModuleId, selectedCourseId))}&page=${encodeURIComponent(targetPage.id)}&sourceTab=classes`;
     window.location.href = nextUrl;
   };
 

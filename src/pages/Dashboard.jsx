@@ -598,8 +598,8 @@ export default function Dashboard({ onOpenCourse, onOpenPage, initialCourseId = 
   };
 
   const handleLogout = () => {
-    localStorage.clear();
     const targetUrl = getMainPlatformSignOutUrl();
+    localStorage.clear();
     try {
       if (window.self !== window.top) {
         window.top.location.href = targetUrl;

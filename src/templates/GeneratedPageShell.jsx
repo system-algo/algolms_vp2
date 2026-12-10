@@ -227,7 +227,7 @@ export default function GeneratedPageShell({
         changed = true;
       }
       if (lessonId && currentUrl.searchParams.get('lesson') !== publicLessonId(lessonId, courseId)) {
-        currentUrl.searchParams.set('lesson', lessonId);
+        currentUrl.searchParams.set('lesson', publicLessonId(lessonId, courseId));
         changed = true;
       }
       if (pageId && currentUrl.searchParams.get('page') !== pageId) {
